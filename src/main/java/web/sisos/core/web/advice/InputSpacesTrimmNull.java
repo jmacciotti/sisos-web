@@ -1,4 +1,4 @@
-package web.controlevacinacao.core.web.advice;
+package web.sisos.core.web.advice;
 
 import org.springframework.beans.propertyeditors.StringTrimmerEditor;
 import org.springframework.web.bind.WebDataBinder;

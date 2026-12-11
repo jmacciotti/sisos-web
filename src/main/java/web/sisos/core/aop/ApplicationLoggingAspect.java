@@ -1,4 +1,4 @@
-package web.controlevacinacao.core.aop;
+package web.sisos.core.aop;
 
 import java.util.HashMap;
 import java.util.Map;

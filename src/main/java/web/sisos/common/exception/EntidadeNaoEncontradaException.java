@@ -1,4 +1,4 @@
-package web.controlevacinacao.common.exception;
+package web.sisos.common.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;

@@ -1,4 +1,4 @@
-package web.controlevacinacao.core.web;
+package web.sisos.core.web;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
