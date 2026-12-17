@@ -1,15 +1,40 @@
 package web.sisos.model;
 
+import org.hibernate.annotations.DynamicUpdate;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 import web.sisos.common.enums.Status;
 
+@Entity
+@Table(name = "customer")
+@DynamicUpdate
 public class Customer {
 
+    @Id
+    @SequenceGenerator(name = "customer_id_seq_gen", sequenceName = "customer_id_seq", allocationSize = 1)
+    @GeneratedValue(generator = "customer_id_seq_gen", strategy = GenerationType.SEQUENCE)
+    @Column(name = "id")
     private Long id;
+    @Column(name = "name")
     private String name;
+    @Column(name = "cpf")
     private String cpf;
+    @Column(name = "email")
     private String email;
+    @Column(name = "phone")
     private String phone;
+    @Column(name = "address")
     private String address;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private Status status = Status.ATIVO;
 
     public Long getId() {
