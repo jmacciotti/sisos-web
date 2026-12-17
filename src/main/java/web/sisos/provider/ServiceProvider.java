@@ -1,7 +1,5 @@
 package web.sisos.provider;
 
-import java.util.HashSet;
-import java.util.Set;
 import web.sisos.category.Category;
 import web.sisos.common.enums.Status;
 
@@ -13,7 +11,7 @@ public class ServiceProvider {
     private String email;
     private String phone;
     private Status status = Status.ATIVO;
-    private Set<Category> categories = new HashSet<>();
+    private Category category;
 
     public Long getId() {
         return id;
@@ -63,12 +61,12 @@ public class ServiceProvider {
         this.status = status;
     }
 
-    public Set<Category> getCategories() {
-        return categories;
+    public Category getCategory() {
+        return category;
     }
 
-    public void setCategories(Set<Category> categories) {
-        this.categories = categories;
+    public void setCategory(Category category) {
+        this.category = category;
     }
 
     @Override
