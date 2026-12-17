@@ -1,17 +1,16 @@
-package web.sisos.provider;
+package web.sisos.model;
 
-import web.sisos.category.Category;
 import web.sisos.common.enums.Status;
 
-public class ServiceProvider {
+public class Customer {
 
     private Long id;
     private String name;
-    private String document;
+    private String cpf;
     private String email;
     private String phone;
+    private String address;
     private Status status = Status.ATIVO;
-    private Category category;
 
     public Long getId() {
         return id;
@@ -29,12 +28,12 @@ public class ServiceProvider {
         this.name = name;
     }
 
-    public String getDocument() {
-        return document;
+    public String getCpf() {
+        return cpf;
     }
 
-    public void setDocument(String document) {
-        this.document = document;
+    public void setCpf(String cpf) {
+        this.cpf = cpf;
     }
 
     public String getEmail() {
@@ -53,20 +52,20 @@ public class ServiceProvider {
         this.phone = phone;
     }
 
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
     public Status getStatus() {
         return status;
     }
 
     public void setStatus(Status status) {
         this.status = status;
-    }
-
-    public Category getCategory() {
-        return category;
-    }
-
-    public void setCategory(Category category) {
-        this.category = category;
     }
 
     @Override
@@ -85,7 +84,7 @@ public class ServiceProvider {
             return false;
         if (getClass() != obj.getClass())
             return false;
-        ServiceProvider other = (ServiceProvider) obj;
+        Customer other = (Customer) obj;
         if (id == null) {
             if (other.id != null)
                 return false;
@@ -96,8 +95,8 @@ public class ServiceProvider {
 
     @Override
     public String toString() {
-        return "ServiceProvider [id=" + id + ", name=" + name + ", document=" + document
-                + ", email=" + email + ", phone=" + phone + ", status=" + status + "]";
+        return "Customer [id=" + id + ", name=" + name + ", cpf=" + cpf + ", email=" + email
+                + ", phone=" + phone + ", address=" + address + ", status=" + status + "]";
     }
 
 }

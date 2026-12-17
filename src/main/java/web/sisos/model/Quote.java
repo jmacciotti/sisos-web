@@ -1,11 +1,9 @@
-package web.sisos.quote;
+package web.sisos.model;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import web.sisos.common.enums.QuoteStatus;
-import web.sisos.provider.ServiceProvider;
-import web.sisos.request.ServiceRequest;
 
 public class Quote {
     private Long id;

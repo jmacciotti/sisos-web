@@ -1,13 +1,16 @@
-package web.sisos.category;
+package web.sisos.model;
 
 import web.sisos.common.enums.Status;
 
-public class Category {
+public class ServiceProvider {
 
     private Long id;
     private String name;
-    private String description;
+    private String document;
+    private String email;
+    private String phone;
     private Status status = Status.ATIVO;
+    private Category category;
 
     public Long getId() {
         return id;
@@ -25,12 +28,28 @@ public class Category {
         this.name = name;
     }
 
-    public String getDescription() {
-        return description;
+    public String getDocument() {
+        return document;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setDocument(String document) {
+        this.document = document;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public Status getStatus() {
@@ -39,6 +58,14 @@ public class Category {
 
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 
     @Override
@@ -57,7 +84,7 @@ public class Category {
             return false;
         if (getClass() != obj.getClass())
             return false;
-        Category other = (Category) obj;
+        ServiceProvider other = (ServiceProvider) obj;
         if (id == null) {
             if (other.id != null)
                 return false;
@@ -68,8 +95,8 @@ public class Category {
 
     @Override
     public String toString() {
-        return "Category [id=" + id + ", name=" + name + ", description=" + description
-                + ", status=" + status + "]";
+        return "ServiceProvider [id=" + id + ", name=" + name + ", document=" + document
+                + ", email=" + email + ", phone=" + phone + ", status=" + status + "]";
     }
 
 }

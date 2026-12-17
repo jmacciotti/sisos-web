@@ -1,11 +1,9 @@
-package web.sisos.request;
+package web.sisos.model;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-import web.sisos.category.Category;
 import web.sisos.common.enums.RequestStatus;
-import web.sisos.customer.Customer;
 
 public class ServiceRequest {
     private Long id;

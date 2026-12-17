@@ -1,15 +1,12 @@
-package web.sisos.customer;
+package web.sisos.model;
 
 import web.sisos.common.enums.Status;
 
-public class Customer {
+public class Category {
 
     private Long id;
     private String name;
-    private String cpf;
-    private String email;
-    private String phone;
-    private String address;
+    private String description;
     private Status status = Status.ATIVO;
 
     public Long getId() {
@@ -28,36 +25,12 @@ public class Customer {
         this.name = name;
     }
 
-    public String getCpf() {
-        return cpf;
+    public String getDescription() {
+        return description;
     }
 
-    public void setCpf(String cpf) {
-        this.cpf = cpf;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPhone() {
-        return phone;
-    }
-
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public void setAddress(String address) {
-        this.address = address;
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public Status getStatus() {
@@ -84,7 +57,7 @@ public class Customer {
             return false;
         if (getClass() != obj.getClass())
             return false;
-        Customer other = (Customer) obj;
+        Category other = (Category) obj;
         if (id == null) {
             if (other.id != null)
                 return false;
@@ -95,8 +68,8 @@ public class Customer {
 
     @Override
     public String toString() {
-        return "Customer [id=" + id + ", name=" + name + ", cpf=" + cpf + ", email=" + email
-                + ", phone=" + phone + ", address=" + address + ", status=" + status + "]";
+        return "Category [id=" + id + ", name=" + name + ", description=" + description
+                + ", status=" + status + "]";
     }
 
 }
