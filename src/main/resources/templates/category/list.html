@@ -63,6 +63,7 @@
                                         <a th:hx-get="@{/categories/{id}/edit(id=${category.id})}" hx-push-url="true"
                                             class="cursor-pointer text-blue-600 hover:text-blue-500 decoration-2 hover:underline focus:outline-hidden focus:underline">Alterar</a>
                                         <button type="button" th:hx-delete="@{/categories/{id}(id=${category.id})}"
+                                            th:hx-confirm="${'Você vai remover a categoria ' + category.name + '!'}"
                                             class="ms-4 text-red-600 hover:text-red-500 decoration-2 hover:underline focus:outline-hidden focus:underline cursor-pointer bg-transparent border-0 p-0 inline">Remover</button>
                                     </td>
                                 </tr>

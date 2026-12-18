@@ -7,16 +7,21 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.data.web.SortDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxRequest;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import web.sisos.core.web.notification.NotificacaoSweetAlert2;
+import web.sisos.core.web.notification.TipoNotificacaoSweetAlert2;
 import web.sisos.core.web.pagination.PageWrapper;
 import web.sisos.dto.category.CategoryCreateRequest;
 import web.sisos.dto.category.CategoryResponse;
@@ -50,8 +55,14 @@ public class CategoryController {
 
     @HxRequest
     @PostMapping
-    public String create(CategoryCreateRequest request) {
+    public String create(@Valid CategoryCreateRequest request, BindingResult result,
+            RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) {
+            return "category/create :: form";
+        }
         categoryService.save(request);
+        redirectAttributes.addFlashAttribute("notificacaoSA2",
+                new NotificacaoSweetAlert2("Categoria cadastrada com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
         return "redirect:htmx:location:/categories";
     }
 
@@ -65,15 +76,24 @@ public class CategoryController {
 
     @HxRequest
     @PutMapping("/{id}")
-    public String update(@PathVariable("id") Long id, CategoryUpdateRequest request) {
+    public String update(@PathVariable("id") Long id, @Valid CategoryUpdateRequest request, BindingResult result,
+            Model model, RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) {
+            model.addAttribute("id", id);
+            return "category/edit :: form";
+        }
         categoryService.update(id, request);
+        redirectAttributes.addFlashAttribute("notificacaoSA2",
+                new NotificacaoSweetAlert2("Categoria alterada com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
         return "redirect:htmx:location:/categories";
     }
 
     @HxRequest
     @DeleteMapping("/{id}")
-    public String remove(@PathVariable("id") Long id) {
+    public String remove(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         categoryService.remove(id);
+        redirectAttributes.addFlashAttribute("notificacaoSA2",
+                new NotificacaoSweetAlert2("Categoria removida com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
         return "redirect:htmx:location:/categories";
     }
 
