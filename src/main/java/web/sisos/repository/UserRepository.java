@@ -6,4 +6,6 @@ import web.sisos.model.User;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
+    boolean existsByUsernameIgnoreCase(String username);
+
 }

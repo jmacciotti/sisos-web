@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layoutpadrao}">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <title>Cadastro de Usuário</title>
+</head>
+
+<body>
+    <main layout:fragment="conteudo" th:fragment="form" id="main" class="flex flex-col align-middle w-full">
+
+        <h3 class="text-xl md:text-3xl mt-10 ms-16">Cadastro de Usuário</h3>
+
+        <!-- The role select decides which group of fields is shown. -->
+        <form th:hx-post="@{/users}" th:object="${userCreateRequest}" class="w-1/2 mt-10 ms-16"
+            th:x-data="|{ role: '${userCreateRequest?.role ?: ''}' }|"
+            @change="if ($event.target.name === 'role') role = $event.target.value">
+
+            <div th:replace="~{components/forms :: selectNormal(
+                textoLabel='Papel',
+                nomeAtributo='role',
+                listaOpcoes=${roles},
+                propLabel='label',
+                isValidado=true)}">
+            </div>
+
+            <div th:replace="~{components/forms :: inputTexto(
+                textoLabel='Nome de usuário',
+                nomeAtributo='username',
+                isValidado=true)}">
+            </div>
+
+            <div th:replace="~{components/forms :: inputSenha(
+                textoLabel='Senha',
+                nomeAtributo='password',
+                isValidado=true)}">
+            </div>
+
+            <div x-show="role === 'CUSTOMER' || role === 'PROVIDER'">
+                <div th:replace="~{components/forms :: inputTexto(
+                    textoLabel='Nome',
+                    nomeAtributo='name',
+                    isValidado=true)}">
+                </div>
+
+                <div th:replace="~{components/forms :: inputEmail(
+                    textoLabel='E-mail',
+                    nomeAtributo='email',
+                    isValidado=true)}">
+                </div>
+
+                <div th:replace="~{components/forms :: inputTexto(
+                    textoLabel='Telefone',
+                    nomeAtributo='phone',
+                    isValidado=true)}">
+                </div>
+            </div>
+
+            <div x-show="role === 'CUSTOMER'">
+                <div th:replace="~{components/forms :: inputCpf(
+                    textoLabel='CPF',
+                    nomeAtributo='cpf',
+                    isValidado=true)}">
+                </div>
+
+                <div th:replace="~{components/forms :: inputTexto(
+                    textoLabel='Endereço',
+                    nomeAtributo='address',
+                    isValidado=true)}">
+                </div>
+            </div>
+
+            <div x-show="role === 'PROVIDER'">
+                <div th:replace="~{components/forms :: inputTexto(
+                    textoLabel='CPF ou CNPJ',
+                    nomeAtributo='document',
+                    isValidado=true)}">
+                </div>
+
+                <div th:replace="~{components/forms :: selectNormal(
+                    textoLabel='Categoria',
+                    nomeAtributo='categoryId',
+                    listaOpcoes=${categories},
+                    propValue='id',
+                    propLabel='name',
+                    isValidado=true)}">
+                </div>
+            </div>
+
+            <button type="submit"
+                class="mt-5 py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200 focus:outline-none focus:bg-blue-200 disabled:opacity-50 disabled:pointer-events-none">Cadastrar</button>
+        </form>
+
+    </main>
+</body>
+
+</html>
