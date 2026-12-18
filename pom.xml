@@ -153,11 +153,17 @@
 		</dependency>
 
 		<!-- Adiciona a dependência do JasperReports -->
-		<!-- <dependency>
+		<dependency>
 			<groupId>net.sf.jasperreports</groupId>
 			<artifactId>jasperreports-pdf</artifactId>
 			<version>7.0.6</version>
-		</dependency> -->
+		</dependency>
+		<!-- Compiles the .jrxml files when the application runs from the packaged jar -->
+		<dependency>
+			<groupId>net.sf.jasperreports</groupId>
+			<artifactId>jasperreports-jdt</artifactId>
+			<version>7.0.6</version>
+		</dependency>
 
 	</dependencies>
 

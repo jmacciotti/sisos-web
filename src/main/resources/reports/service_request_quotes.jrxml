@@ -1,0 +1,70 @@
+<jasperReport name="service_request_quotes" language="java" pageWidth="520" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="520" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0">
+	<import>java.math.BigDecimal</import>
+	<import>java.time.format.DateTimeFormatter</import>
+	<import>web.sisos.common.enums.QuoteStatus</import>
+	<style name="QuoteBase" fontName="SansSerif" fontSize="8.0" vTextAlign="Middle"/>
+	<style name="QuoteHeader" style="QuoteBase" mode="Opaque" backcolor="#F3F4F6" forecolor="#374151" pdfFontName="Helvetica-Bold" bold="true"/>
+	<style name="QuoteTotal" style="QuoteBase" pdfFontName="Helvetica-Bold" bold="true"/>
+	<field name="providerName" class="java.lang.String">
+		<description><![CDATA[serviceProvider.name]]></description>
+	</field>
+	<field name="amount" class="java.math.BigDecimal"/>
+	<field name="deadlineDays" class="java.lang.Integer"/>
+	<field name="expirationDate" class="java.time.LocalDate"/>
+	<field name="status" class="web.sisos.common.enums.QuoteStatus"/>
+	<variable name="ACCEPTED_AMOUNT" class="java.math.BigDecimal" calculation="Sum">
+		<expression><![CDATA[$F{status} == QuoteStatus.ACCEPTED ? $F{amount} : BigDecimal.ZERO]]></expression>
+	</variable>
+	<columnHeader height="16">
+		<element kind="staticText" x="0" y="0" width="210" height="16" style="QuoteHeader">
+			<text><![CDATA[Prestador]]></text>
+		</element>
+		<element kind="staticText" x="210" y="0" width="85" height="16" style="QuoteHeader" hTextAlign="Right">
+			<text><![CDATA[Valor]]></text>
+		</element>
+		<element kind="staticText" x="295" y="0" width="75" height="16" style="QuoteHeader" hTextAlign="Center">
+			<text><![CDATA[Prazo]]></text>
+		</element>
+		<element kind="staticText" x="370" y="0" width="75" height="16" style="QuoteHeader" hTextAlign="Center">
+			<text><![CDATA[Validade]]></text>
+		</element>
+		<element kind="staticText" x="445" y="0" width="75" height="16" style="QuoteHeader">
+			<text><![CDATA[Situação]]></text>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="14" splitType="Prevent">
+			<element kind="textField" x="0" y="0" width="205" height="14" style="QuoteBase" textAdjust="StretchHeight">
+				<expression><![CDATA[$F{providerName}]]></expression>
+			</element>
+			<element kind="textField" x="210" y="0" width="85" height="14" style="QuoteBase" hTextAlign="Right" pattern="¤ #,##0.00">
+				<expression><![CDATA[$F{amount}]]></expression>
+			</element>
+			<element kind="textField" x="295" y="0" width="75" height="14" style="QuoteBase" hTextAlign="Center">
+				<expression><![CDATA[$F{deadlineDays} + ($F{deadlineDays} == 1 ? " dia" : " dias")]]></expression>
+			</element>
+			<element kind="textField" x="370" y="0" width="75" height="14" style="QuoteBase" hTextAlign="Center">
+				<expression><![CDATA[$F{expirationDate}.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))]]></expression>
+			</element>
+			<element kind="textField" x="445" y="0" width="75" height="14" style="QuoteBase">
+				<expression><![CDATA[$F{status}.getLabel()]]></expression>
+			</element>
+		</band>
+	</detail>
+	<summary height="16">
+		<element kind="textField" x="0" y="0" width="205" height="16" style="QuoteTotal">
+			<expression><![CDATA["Orçamentos: " + $V{REPORT_COUNT}]]></expression>
+		</element>
+		<element kind="staticText" x="295" y="0" width="75" height="16" style="QuoteTotal" hTextAlign="Right">
+			<text><![CDATA[Valor aceito:]]></text>
+		</element>
+		<element kind="textField" x="375" y="0" width="145" height="16" style="QuoteTotal" pattern="¤ #,##0.00">
+			<expression><![CDATA[$V{ACCEPTED_AMOUNT}]]></expression>
+		</element>
+	</summary>
+	<noData height="16">
+		<element kind="staticText" x="0" y="0" width="520" height="16" style="QuoteBase" forecolor="#6B7280">
+			<text><![CDATA[Nenhum orçamento recebido.]]></text>
+		</element>
+	</noData>
+</jasperReport>

@@ -41,14 +41,14 @@ public class SecurityConfig {
                 .permitAll()
                 // Um usuário autenticado e com o papel ADMIN pode fazer requisições para
                 // essas URLs
-                .requestMatchers("/categories/**", "/users/**").hasRole("ADMIN")
+                .requestMatchers("/categories/**", "/users/**", "/reports/**").hasRole("ADMIN")
                 // Accepting a quote is the customer's choice, so it comes before the provider's quote routes.
                 .requestMatchers(HttpMethod.POST, "/requests/*/quotes/*/accept").hasRole("CUSTOMER")
                 .requestMatchers("/requests/*/quotes/**").hasRole("PROVIDER")
                 .requestMatchers("/requests/new").hasRole("CUSTOMER")
                 .requestMatchers(HttpMethod.POST, "/requests", "/requests/*/complete", "/requests/*/cancel")
                 .hasRole("CUSTOMER")
-                .requestMatchers("/customers/search", "/providers/search").hasRole("ADMIN")
+                .requestMatchers("/customers/search").hasRole("ADMIN")
                 // .anyRequest().permitAll()) // Qualquer um pode acessar
                 .anyRequest().authenticated()) // Tem que logar para acessar
                 .formLogin(form -> form
