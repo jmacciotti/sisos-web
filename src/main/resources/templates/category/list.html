@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layoutpadrao}">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <title>Pesquisa de Categorias</title>
+</head>
+
+<body>
+    <main layout:fragment="conteudo" th:fragment="content" id="main" class="flex flex-col align-middle w-full m-10">
+
+        <h3 class="text-xl md:text-3xl ms-5">Pesquisa de Categorias</h3>
+
+        <form th:hx-get="@{/categories}" hx-push-url="true" class="w-1/2 mt-6 ms-5">
+            <div th:replace="~{components/forms :: inputNumero(
+                textoLabel='Código',
+                nomeAtributo='id',
+                valorAtributo=${categorySearchRequest.id},
+                isDecimal=false,
+                showGroups=false)}">
+            </div>
+
+            <div th:replace="~{components/forms :: inputTexto(
+                textoLabel='Nome',
+                nomeAtributo='name',
+                valorAtributo=${categorySearchRequest.name})}">
+            </div>
+
+            <div th:replace="~{components/forms :: inputTexto(
+                textoLabel='Descrição',
+                nomeAtributo='description',
+                valorAtributo=${categorySearchRequest.description})}">
+            </div>
+
+            <button type="submit"
+                class="mt-5 py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200 focus:outline-none focus:bg-blue-200 disabled:opacity-50 disabled:pointer-events-none">Pesquisar</button>
+        </form>
+
+        <div class="flex flex-col md:w-2/3 ms-5 mt-10">
+            <div class="overflow-x-auto">
+                <div class="min-w-full inline-block align-middle">
+                    <div class="border rounded-xl overflow-hidden shadow">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Código</th>
+                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Nome</th>
+                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Descrição</th>
+                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${#lists.isEmpty(categories)}">
+                                    <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500">Nenhuma categoria encontrada</td>
+                                </tr>
+                                <tr th:each="category : ${categories}" class="odd:bg-white even:bg-gray-100 hover:bg-gray-200">
+                                    <td th:text="${category.id}" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800">1</td>
+                                    <td th:text="${category.name}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Nome</td>
+                                    <td th:text="${category.description}" class="px-6 py-4 text-sm text-gray-800">Descrição</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
+                                        <a th:hx-get="@{/categories/{id}/edit(id=${category.id})}" hx-push-url="true"
+                                            class="cursor-pointer text-blue-600 hover:text-blue-500 decoration-2 hover:underline focus:outline-hidden focus:underline">Alterar</a>
+                                        <button type="button" th:hx-delete="@{/categories/{id}(id=${category.id})}"
+                                            class="ms-4 text-red-600 hover:text-red-500 decoration-2 hover:underline focus:outline-hidden focus:underline cursor-pointer bg-transparent border-0 p-0 inline">Remover</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</body>
+
+</html>
