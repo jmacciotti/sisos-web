@@ -20,9 +20,12 @@ public class ServiceProviderService {
         this.serviceProviderRepository = serviceProviderRepository;
     }
 
-    public List<SearchOption> searchOptions(String term) {
-        return serviceProviderRepository.findTop10ByNameContainingIgnoreCaseAndStatusOrderByNameAsc(term, Status.ATIVO)
-                .stream()
+    public List<SearchOption> searchOptions(String term, Long categoryId) {
+        List<ServiceProvider> providers = categoryId == null
+                ? serviceProviderRepository.findTop10ByNameContainingIgnoreCaseAndStatusOrderByNameAsc(term, Status.ATIVO)
+                : serviceProviderRepository.findTop10ByNameContainingIgnoreCaseAndStatusAndCategoryIdOrderByNameAsc(term,
+                        Status.ATIVO, categoryId);
+        return providers.stream()
                 .map(this::toSearchOption)
                 .toList();
     }

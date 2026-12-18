@@ -27,11 +27,12 @@
                                     <th:block th:replace="~{components/paginacao :: coluna(${page}, 'requestDate', 'Solicitada em', '')}"></th:block>
                                     <th:block th:replace="~{components/paginacao :: coluna(${page}, 'desiredDate', 'Data desejada', '')}"></th:block>
                                     <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Situação</th>
+                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase">Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr th:if="${page.vazia}">
-                                    <td colspan="7" class="px-6 py-4 text-center text-sm text-gray-500">Nenhuma solicitação encontrada</td>
+                                    <td colspan="8" class="px-6 py-4 text-center text-sm text-gray-500">Nenhuma solicitação encontrada</td>
                                 </tr>
                                 <tr th:each="request : ${page.conteudo}" class="odd:bg-white even:bg-gray-100 hover:bg-gray-200">
                                     <td th:text="${request.id}" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800">1</td>
@@ -41,6 +42,11 @@
                                     <td th:text="${#temporals.format(request.requestDate, 'dd/MM/yyyy')}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">01/01/2026</td>
                                     <td th:text="${#temporals.format(request.desiredDate, 'dd/MM/yyyy')} + ' ' + ${#temporals.format(request.preferredTime, 'HH:mm')}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">01/01/2026 09:00</td>
                                     <td th:text="${request.status.label}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Aberta</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
+                                        <a th:if="${request.status.name() == 'OPEN'}"
+                                            th:hx-get="@{/requests/{id}/quotes/new(id=${request.id})}" hx-push-url="true"
+                                            class="cursor-pointer text-blue-600 hover:text-blue-500 decoration-2 hover:underline focus:outline-hidden focus:underline">Orçar</a>
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>

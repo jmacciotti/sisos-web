@@ -1,5 +1,6 @@
 package web.sisos.service;
 
+import web.sisos.common.enums.RequestStatus;
 import java.time.LocalDate;
 
 import org.springframework.data.domain.Page;
@@ -8,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import web.sisos.common.enums.Status;
+import web.sisos.common.exception.BusinessRuleException;
 import web.sisos.common.exception.EntidadeNaoEncontradaException;
 import web.sisos.dto.request.ServiceRequestCreateRequest;
 import web.sisos.dto.request.ServiceRequestResponse;
@@ -36,6 +38,20 @@ public class ServiceRequestService {
     public Page<ServiceRequestResponse> findAll(Pageable pageable) {
         return serviceRequestRepository.findAll(pageable)
                 .map(this::toResponse);
+    }
+
+    public ServiceRequestResponse findById(Long id) {
+        return serviceRequestRepository.findById(id)
+                .map(this::toResponse)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Solicitação não encontrada"));
+    }
+
+    public ServiceRequestResponse findOpen(Long id) {
+        ServiceRequestResponse response = findById(id);
+        if (response.status() != RequestStatus.OPEN) {
+            throw new BusinessRuleException("Só é possível orçar uma solicitação aberta");
+        }
+        return response;
     }
 
     @Transactional

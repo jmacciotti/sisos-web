@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layoutpadrao}">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <title>Novo Orçamento</title>
+</head>
+
+<body>
+    <main layout:fragment="conteudo" th:fragment="form" id="main" class="flex flex-col align-middle w-full">
+
+        <h3 class="text-xl md:text-3xl mt-10 ms-16">Novo Orçamento</h3>
+
+        <form th:hx-post="@{/requests/{id}/quotes(id=${serviceRequest.id})}" th:object="${quoteCreateRequest}"
+            class="w-1/2 mt-10 ms-16">
+
+            <div th:if="${#fields.hasGlobalErrors()}" class="p-4 mb-2 text-sm text-red-800 rounded-lg bg-red-50" role="alert">
+                <p th:each="error : ${#fields.globalErrors()}" th:text="${error}">Erro</p>
+            </div>
+
+            <div th:replace="~{components/forms :: campoEstatico(textoLabel='Solicitação',
+                textoExibicao=${serviceRequest.id + ' - ' + serviceRequest.title})}"></div>
+
+            <div class="flex justify-between gap-6">
+                <div class="w-1/2">
+                    <div th:replace="~{components/forms :: campoEstatico(textoLabel='Cliente',
+                        textoExibicao=${serviceRequest.customerName})}"></div>
+                </div>
+                <div class="w-1/2">
+                    <div th:replace="~{components/forms :: campoEstatico(textoLabel='Categoria',
+                        textoExibicao=${serviceRequest.categoryName})}"></div>
+                </div>
+            </div>
+
+            <div th:replace="~{components/forms :: campoEstatico(textoLabel='Data desejada',
+                textoExibicao=${#temporals.format(serviceRequest.desiredDate, 'dd/MM/yyyy') + ' ' + #temporals.format(serviceRequest.preferredTime, 'HH:mm')})}"></div>
+
+            <div th:replace="~{components/forms :: inputBuscavel(
+                textoLabel='Prestador',
+                nomeAtributo='serviceProviderId',
+                valorAtributo=${quoteCreateRequest?.serviceProviderId},
+                nomeAtributoTexto='serviceProviderName',
+                valorAtributoTexto=${quoteCreateRequest?.serviceProviderName},
+                urlBusca=${'/providers/search?categoryId=' + serviceRequest.categoryId},
+                nomeAtributoBusca='term',
+                placeholderBusca='Digite ao menos 3 letras do nome',
+                isValidado=true)}">
+            </div>
+
+            <div class="flex justify-between gap-6">
+                <div class="w-1/3">
+                    <div th:replace="~{components/forms :: inputDinheiro(
+                        textoLabel='Valor (R$)',
+                        nomeAtributo='amount',
+                        isValidado=true)}">
+                    </div>
+                </div>
+                <div class="w-1/3">
+                    <div th:replace="~{components/forms :: inputNumero(
+                        textoLabel='Prazo (dias)',
+                        nomeAtributo='deadlineDays',
+                        isValidado=true)}">
+                    </div>
+                </div>
+                <div class="w-1/3">
+                    <div th:replace="~{components/forms :: inputData(
+                        textoLabel='Validade',
+                        nomeAtributo='expirationDate',
+                        isValidado=true)}">
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{components/forms :: inputTextArea(
+                textoLabel='Observações',
+                nomeAtributo='notes')}">
+            </div>
+
+            <button type="submit"
+                class="mt-5 py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200 focus:outline-none focus:bg-blue-200 disabled:opacity-50 disabled:pointer-events-none">Registrar</button>
+        </form>
+
+    </main>
+</body>
+
+</html>

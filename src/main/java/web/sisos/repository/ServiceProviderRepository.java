@@ -1,6 +1,7 @@
 package web.sisos.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,5 +13,11 @@ public interface ServiceProviderRepository extends JpaRepository<ServiceProvider
 
     @EntityGraph(attributePaths = "category")
     List<ServiceProvider> findTop10ByNameContainingIgnoreCaseAndStatusOrderByNameAsc(String name, Status status);
+
+    @EntityGraph(attributePaths = "category")
+    List<ServiceProvider> findTop10ByNameContainingIgnoreCaseAndStatusAndCategoryIdOrderByNameAsc(String name,
+            Status status, Long categoryId);
+
+    Optional<ServiceProvider> findByIdAndStatus(Long id, Status status);
 
 }

@@ -21,8 +21,9 @@ public class ServiceProviderController {
 
     @HxRequest
     @GetMapping("/search")
-    public String search(@RequestParam("term") String term, Model model) {
-        model.addAttribute("options", serviceProviderService.searchOptions(term));
+    public String search(@RequestParam("term") String term,
+            @RequestParam(name = "categoryId", required = false) Long categoryId, Model model) {
+        model.addAttribute("options", serviceProviderService.searchOptions(term, categoryId));
         return "components/search_options :: options";
     }
 
