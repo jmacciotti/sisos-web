@@ -18,6 +18,7 @@ import io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxRequest;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import web.sisos.common.exception.BusinessRuleException;
 import web.sisos.core.web.notification.NotificacaoSweetAlert2;
 import web.sisos.core.web.notification.TipoNotificacaoSweetAlert2;
 import web.sisos.core.web.pagination.PageWrapper;
@@ -76,6 +77,34 @@ public class ServiceRequestController {
         redirectAttributes.addFlashAttribute("notificacaoSA2",
                 new NotificacaoSweetAlert2("Solicitação registrada com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
         return "redirect:htmx:location:/requests";
+    }
+
+    @HxRequest
+    @PostMapping("/{id}/complete")
+    public String complete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            serviceRequestService.complete(id);
+            redirectAttributes.addFlashAttribute("notificacaoSA2",
+                    new NotificacaoSweetAlert2("Solicitação concluída com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
+        } catch (BusinessRuleException e) {
+            redirectAttributes.addFlashAttribute("notificacaoSA2",
+                    new NotificacaoSweetAlert2(e.getMessage(), TipoNotificacaoSweetAlert2.ERROR));
+        }
+        return "redirect:htmx:location:/requests/" + id;
+    }
+
+    @HxRequest
+    @PostMapping("/{id}/cancel")
+    public String cancel(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            serviceRequestService.cancel(id);
+            redirectAttributes.addFlashAttribute("notificacaoSA2",
+                    new NotificacaoSweetAlert2("Solicitação cancelada com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
+        } catch (BusinessRuleException e) {
+            redirectAttributes.addFlashAttribute("notificacaoSA2",
+                    new NotificacaoSweetAlert2(e.getMessage(), TipoNotificacaoSweetAlert2.ERROR));
+        }
+        return "redirect:htmx:location:/requests/" + id;
     }
 
 }

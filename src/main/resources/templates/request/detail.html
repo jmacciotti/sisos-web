@@ -42,6 +42,20 @@
             </div>
         </div>
 
+        <div class="flex gap-4 md:w-5/6 ms-5 mt-6"
+            th:if="${serviceRequest.status.name() == 'OPEN' or serviceRequest.status.name() == 'HIRED'}">
+            <button th:if="${serviceRequest.status.name() == 'HIRED'}" type="button"
+                th:hx-post="@{/requests/{id}/complete(id=${serviceRequest.id})}"
+                hx-confirm="Você vai marcar esta solicitação como concluída!"
+                data-confirm-label="Concluir" data-cancel-label="Voltar"
+                class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-green-100 text-green-800 hover:bg-green-200 focus:outline-none focus:bg-green-200 cursor-pointer">Concluir</button>
+            <button type="button"
+                th:hx-post="@{/requests/{id}/cancel(id=${serviceRequest.id})}"
+                hx-confirm="Você vai cancelar esta solicitação! Os orçamentos pendentes serão recusados."
+                data-confirm-label="Cancelar solicitação" data-cancel-label="Voltar"
+                class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-red-100 text-red-800 hover:bg-red-200 focus:outline-none focus:bg-red-200 cursor-pointer">Cancelar solicitação</button>
+        </div>
+
         <div class="flex items-center justify-between md:w-5/6 ms-5 mt-10">
             <h4 class="text-lg md:text-xl">Orçamentos recebidos</h4>
             <a th:if="${serviceRequest.status.name() == 'OPEN'}"

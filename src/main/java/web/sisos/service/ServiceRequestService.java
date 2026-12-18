@@ -1,6 +1,5 @@
 package web.sisos.service;
 
-import web.sisos.common.enums.RequestStatus;
 import java.time.LocalDate;
 
 import org.springframework.data.domain.Page;
@@ -8,6 +7,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import web.sisos.common.enums.QuoteStatus;
+import web.sisos.common.enums.RequestStatus;
 import web.sisos.common.enums.Status;
 import web.sisos.common.exception.BusinessRuleException;
 import web.sisos.common.exception.EntidadeNaoEncontradaException;
@@ -15,9 +16,11 @@ import web.sisos.dto.request.ServiceRequestCreateRequest;
 import web.sisos.dto.request.ServiceRequestResponse;
 import web.sisos.model.Category;
 import web.sisos.model.Customer;
+import web.sisos.model.Quote;
 import web.sisos.model.ServiceRequest;
 import web.sisos.repository.CategoryRepository;
 import web.sisos.repository.CustomerRepository;
+import web.sisos.repository.QuoteRepository;
 import web.sisos.repository.ServiceRequestRepository;
 
 @Service
@@ -27,12 +30,15 @@ public class ServiceRequestService {
     private final ServiceRequestRepository serviceRequestRepository;
     private final CustomerRepository customerRepository;
     private final CategoryRepository categoryRepository;
+    private final QuoteRepository quoteRepository;
 
     public ServiceRequestService(ServiceRequestRepository serviceRequestRepository,
-            CustomerRepository customerRepository, CategoryRepository categoryRepository) {
+            CustomerRepository customerRepository, CategoryRepository categoryRepository,
+            QuoteRepository quoteRepository) {
         this.serviceRequestRepository = serviceRequestRepository;
         this.customerRepository = customerRepository;
         this.categoryRepository = categoryRepository;
+        this.quoteRepository = quoteRepository;
     }
 
     public Page<ServiceRequestResponse> findAll(Pageable pageable) {
@@ -57,6 +63,33 @@ public class ServiceRequestService {
     @Transactional
     public void save(ServiceRequestCreateRequest request) {
         serviceRequestRepository.save(toEntity(request));
+    }
+
+    @Transactional
+    public void complete(Long id) {
+        ServiceRequest serviceRequest = findEntity(id);
+        if (serviceRequest.getStatus() != RequestStatus.HIRED) {
+            throw new BusinessRuleException("Só é possível concluir uma solicitação contratada");
+        }
+        serviceRequest.setStatus(RequestStatus.COMPLETED);
+    }
+
+    @Transactional
+    public void cancel(Long id) {
+        ServiceRequest serviceRequest = findEntity(id);
+        if (serviceRequest.getStatus() != RequestStatus.OPEN && serviceRequest.getStatus() != RequestStatus.HIRED) {
+            throw new BusinessRuleException("Só é possível cancelar uma solicitação aberta ou contratada");
+        }
+        // Pending quotes can no longer be accepted; an accepted quote stays as the record of who was hired.
+        for (Quote quote : quoteRepository.findByServiceRequestIdAndStatus(id, QuoteStatus.PENDING)) {
+            quote.setStatus(QuoteStatus.REJECTED);
+        }
+        serviceRequest.setStatus(RequestStatus.CANCELED);
+    }
+
+    private ServiceRequest findEntity(Long id) {
+        return serviceRequestRepository.findById(id)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Solicitação não encontrada"));
     }
 
     private ServiceRequest toEntity(ServiceRequestCreateRequest request) {
