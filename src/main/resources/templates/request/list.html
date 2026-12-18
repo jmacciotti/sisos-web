@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layoutpadrao}">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <title>Solicitações</title>
+</head>
+
+<body>
+    <main layout:fragment="conteudo" th:fragment="content" id="main" class="flex flex-col align-middle w-full m-10">
+
+        <h3 class="text-xl md:text-3xl ms-5">Solicitações</h3>
+
+        <div class="flex flex-col md:w-5/6 ms-5 mt-10">
+            <div class="overflow-x-auto">
+                <div class="min-w-full inline-block align-middle">
+                    <div class="border rounded-xl overflow-hidden shadow">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'id', 'Código', '')}"></th:block>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'title', 'Título', '')}"></th:block>
+                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Cliente</th>
+                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Categoria</th>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'requestDate', 'Solicitada em', '')}"></th:block>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'desiredDate', 'Data desejada', '')}"></th:block>
+                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Situação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${page.vazia}">
+                                    <td colspan="7" class="px-6 py-4 text-center text-sm text-gray-500">Nenhuma solicitação encontrada</td>
+                                </tr>
+                                <tr th:each="request : ${page.conteudo}" class="odd:bg-white even:bg-gray-100 hover:bg-gray-200">
+                                    <td th:text="${request.id}" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800">1</td>
+                                    <td th:text="${request.title}" class="px-6 py-4 text-sm text-gray-800">Título</td>
+                                    <td th:text="${request.customerName}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Cliente</td>
+                                    <td th:text="${request.categoryName}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Categoria</td>
+                                    <td th:text="${#temporals.format(request.requestDate, 'dd/MM/yyyy')}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">01/01/2026</td>
+                                    <td th:text="${#temporals.format(request.desiredDate, 'dd/MM/yyyy')} + ' ' + ${#temporals.format(request.preferredTime, 'HH:mm')}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">01/01/2026 09:00</td>
+                                    <td th:text="${request.status.label}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Aberta</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{components/paginacao :: paginacao(${page})}"></div>
+        </div>
+
+    </main>
+</body>
+
+</html>

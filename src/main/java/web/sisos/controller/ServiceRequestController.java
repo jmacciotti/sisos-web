@@ -1,0 +1,69 @@
+package web.sisos.controller;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxRequest;
+import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import web.sisos.core.web.notification.NotificacaoSweetAlert2;
+import web.sisos.core.web.notification.TipoNotificacaoSweetAlert2;
+import web.sisos.core.web.pagination.PageWrapper;
+import web.sisos.dto.request.ServiceRequestCreateRequest;
+import web.sisos.dto.request.ServiceRequestResponse;
+import web.sisos.service.CategoryService;
+import web.sisos.service.ServiceRequestService;
+
+@Controller
+@RequestMapping("/requests")
+public class ServiceRequestController {
+
+    private final ServiceRequestService serviceRequestService;
+    private final CategoryService categoryService;
+
+    public ServiceRequestController(ServiceRequestService serviceRequestService, CategoryService categoryService) {
+        this.serviceRequestService = serviceRequestService;
+        this.categoryService = categoryService;
+    }
+
+    @GetMapping
+    public String list(Model model,
+            @PageableDefault(size = 7) @SortDefault(sort = "requestDate", direction = Sort.Direction.DESC) Pageable pageable,
+            HttpServletRequest httpRequest, HtmxRequest htmxRequest) {
+        Page<ServiceRequestResponse> page = serviceRequestService.findAll(pageable);
+        model.addAttribute("page", new PageWrapper<>(page, httpRequest));
+        return htmxRequest.isHtmxRequest() ? "request/list :: content" : "request/list";
+    }
+
+    @GetMapping("/new")
+    public String openCreateForm(ServiceRequestCreateRequest request, Model model, HtmxRequest htmxRequest) {
+        model.addAttribute("categories", categoryService.findAllActive());
+        return htmxRequest.isHtmxRequest() ? "request/create :: form" : "request/create";
+    }
+
+    @HxRequest
+    @PostMapping
+    public String create(@Valid ServiceRequestCreateRequest request, BindingResult result, Model model,
+            RedirectAttributes redirectAttributes) {
+        if (result.hasErrors()) {
+            model.addAttribute("categories", categoryService.findAllActive());
+            return "request/create :: form";
+        }
+        serviceRequestService.save(request);
+        redirectAttributes.addFlashAttribute("notificacaoSA2",
+                new NotificacaoSweetAlert2("Solicitação registrada com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
+        return "redirect:htmx:location:/requests";
+    }
+
+}

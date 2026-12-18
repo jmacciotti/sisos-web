@@ -5,6 +5,16 @@
 <div class="space-y-4" th:fragment="menu" hx-get="/layout/menu-atualizado"
   hx-trigger="atualizarAuth from:body" hx-target="this">
 
+  <div x-data="{ open: false }">
+    <button
+      th:replace="~{components/menu-item-button :: menu-item-button('Solicitações', ~{::#request-icon})}"></button>
+
+    <div x-show="open" class="space-y-4 ps-10">
+      <div th:replace="~{components/menu-item-option :: menu-item-option('Registrar', @{/requests/new}, ~{::#cadastrar-icon})}"></div>
+      <div th:replace="~{components/menu-item-option :: menu-item-option('Listar', @{/requests}, ~{::#pesquisar-icon})}"></div>
+    </div>
+  </div>
+
   <div x-data="{ open: false }" sec:authorize="hasRole('ROLE_ADMIN')">
     <button
       th:replace="~{components/menu-item-button :: menu-item-button('Categorias', ~{::#category-icon})}"></button>
@@ -80,6 +90,14 @@
   class="bi bi-archive-fill" viewBox="0 0 16 16">
   <path
     d="M12.643 15C13.979 15 15 13.845 15 12.5V5H1v7.5C1 13.845 2.021 15 3.357 15zM5.5 7h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1M.8 1a.8.8 0 0 0-.8.8V3a.8.8 0 0 0 .8.8h14.4A.8.8 0 0 0 16 3V1.8a.8.8 0 0 0-.8-.8z" />
+</svg>
+
+<svg id="request-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+  class="bi bi-clipboard-check-fill" viewBox="0 0 16 16">
+  <path
+    d="M6.5 0A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0zm3 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5z" />
+  <path
+    d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1A2.5 2.5 0 0 1 9.5 5h-3A2.5 2.5 0 0 1 4 2.5zm6.854 7.354-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 0 1 .708-.708L7.5 10.793l2.646-2.647a.5.5 0 0 1 .708.708" />
 </svg>
 
 <svg id="category-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"

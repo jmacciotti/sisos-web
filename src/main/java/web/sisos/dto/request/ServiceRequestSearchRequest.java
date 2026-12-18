@@ -2,15 +2,17 @@ package web.sisos.dto.request;
 
 import java.time.LocalDate;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import web.sisos.common.enums.RequestStatus;
 
 public record ServiceRequestSearchRequest(
         Long id,
         String title,
-        LocalDate requestDateStart,
-        LocalDate requestDateEnd,
-        LocalDate desiredDateStart,
-        LocalDate desiredDateEnd,
+        @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate requestDateStart,
+        @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate requestDateEnd,
+        @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate desiredDateStart,
+        @DateTimeFormat(pattern = "dd/MM/yyyy") LocalDate desiredDateEnd,
         RequestStatus status,
         Long customerId,
         String customerName,

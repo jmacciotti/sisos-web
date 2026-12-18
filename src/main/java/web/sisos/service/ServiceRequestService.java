@@ -1,0 +1,78 @@
+package web.sisos.service;
+
+import java.time.LocalDate;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import web.sisos.common.enums.Status;
+import web.sisos.common.exception.EntidadeNaoEncontradaException;
+import web.sisos.dto.request.ServiceRequestCreateRequest;
+import web.sisos.dto.request.ServiceRequestResponse;
+import web.sisos.model.Category;
+import web.sisos.model.Customer;
+import web.sisos.model.ServiceRequest;
+import web.sisos.repository.CategoryRepository;
+import web.sisos.repository.CustomerRepository;
+import web.sisos.repository.ServiceRequestRepository;
+
+@Service
+@Transactional(readOnly = true)
+public class ServiceRequestService {
+
+    private final ServiceRequestRepository serviceRequestRepository;
+    private final CustomerRepository customerRepository;
+    private final CategoryRepository categoryRepository;
+
+    public ServiceRequestService(ServiceRequestRepository serviceRequestRepository,
+            CustomerRepository customerRepository, CategoryRepository categoryRepository) {
+        this.serviceRequestRepository = serviceRequestRepository;
+        this.customerRepository = customerRepository;
+        this.categoryRepository = categoryRepository;
+    }
+
+    public Page<ServiceRequestResponse> findAll(Pageable pageable) {
+        return serviceRequestRepository.findAll(pageable)
+                .map(this::toResponse);
+    }
+
+    @Transactional
+    public void save(ServiceRequestCreateRequest request) {
+        serviceRequestRepository.save(toEntity(request));
+    }
+
+    private ServiceRequest toEntity(ServiceRequestCreateRequest request) {
+        Customer customer = customerRepository.findByIdAndStatus(request.customerId(), Status.ATIVO)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Cliente não encontrado"));
+        Category category = categoryRepository.findByIdAndStatus(request.categoryId(), Status.ATIVO)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Categoria não encontrada"));
+
+        ServiceRequest serviceRequest = new ServiceRequest();
+        serviceRequest.setTitle(request.title());
+        serviceRequest.setDescription(request.description());
+        serviceRequest.setRequestDate(LocalDate.now());
+        serviceRequest.setDesiredDate(request.desiredDate());
+        serviceRequest.setPreferredTime(request.preferredTime());
+        serviceRequest.setCustomer(customer);
+        serviceRequest.setCategory(category);
+        return serviceRequest;
+    }
+
+    private ServiceRequestResponse toResponse(ServiceRequest serviceRequest) {
+        return new ServiceRequestResponse(
+                serviceRequest.getId(),
+                serviceRequest.getTitle(),
+                serviceRequest.getDescription(),
+                serviceRequest.getRequestDate(),
+                serviceRequest.getDesiredDate(),
+                serviceRequest.getPreferredTime(),
+                serviceRequest.getStatus(),
+                serviceRequest.getCustomer().getId(),
+                serviceRequest.getCustomer().getName(),
+                serviceRequest.getCategory().getId(),
+                serviceRequest.getCategory().getName());
+    }
+
+}

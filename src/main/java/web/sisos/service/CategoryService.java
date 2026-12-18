@@ -1,5 +1,7 @@
 package web.sisos.service;
 
+import java.util.List;
+
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.ExampleMatcher;
 import org.springframework.data.domain.Page;
@@ -41,6 +43,13 @@ public class CategoryService {
 
         return categoryRepository.findAll(Example.of(categoryFilter, matcher), pageable)
                 .map(this::toResponse);
+    }
+
+    public List<CategoryResponse> findAllActive() {
+        return categoryRepository.findAllByStatusOrderByNameAsc(Status.ATIVO)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @Transactional
