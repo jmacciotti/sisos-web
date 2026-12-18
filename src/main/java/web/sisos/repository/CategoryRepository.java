@@ -1,8 +1,22 @@
 package web.sisos.repository;
 
+import java.util.Optional;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import web.sisos.common.enums.Status;
 import web.sisos.model.Category;
 
 public interface CategoryRepository extends JpaRepository<Category, Long> {
+
+    Page<Category> findAllByStatus(Status status, Pageable pageable);
+
+    Optional<Category> findByIdAndStatus(Long id, Status status);
+
+    boolean existsByName(String name);
+
+    Optional<Category> findByName(String name);
+
 }
