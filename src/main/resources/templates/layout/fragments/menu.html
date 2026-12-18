@@ -35,6 +35,7 @@
 
     <!-- Opcoes do 1o Item Menu -->
     <div x-show="open" class="space-y-4 ps-10">
+      <div th:replace="~{components/menu-item-option :: menu-item-option('Solicitações', @{/reports/requests}, ~{::#pdf-icon})}"></div>
     </div>
   </div>
 
