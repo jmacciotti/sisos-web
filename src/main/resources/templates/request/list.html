@@ -43,9 +43,11 @@
                                     <td th:text="${#temporals.format(request.desiredDate, 'dd/MM/yyyy')} + ' ' + ${#temporals.format(request.preferredTime, 'HH:mm')}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">01/01/2026 09:00</td>
                                     <td th:text="${request.status.label}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Aberta</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
+                                        <a th:hx-get="@{/requests/{id}(id=${request.id})}" hx-push-url="true"
+                                            class="cursor-pointer text-blue-600 hover:text-blue-500 decoration-2 hover:underline focus:outline-hidden focus:underline">Detalhes</a>
                                         <a th:if="${request.status.name() == 'OPEN'}"
                                             th:hx-get="@{/requests/{id}/quotes/new(id=${request.id})}" hx-push-url="true"
-                                            class="cursor-pointer text-blue-600 hover:text-blue-500 decoration-2 hover:underline focus:outline-hidden focus:underline">Orçar</a>
+                                            class="ms-4 cursor-pointer text-blue-600 hover:text-blue-500 decoration-2 hover:underline focus:outline-hidden focus:underline">Orçar</a>
                                     </td>
                                 </tr>
                             </tbody>

@@ -1,15 +1,18 @@
 package web.sisos.service;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import web.sisos.common.enums.QuoteStatus;
 import web.sisos.common.enums.RequestStatus;
 import web.sisos.common.enums.Status;
 import web.sisos.common.exception.BusinessRuleException;
 import web.sisos.common.exception.EntidadeNaoEncontradaException;
 import web.sisos.dto.quote.QuoteCreateRequest;
+import web.sisos.dto.quote.QuoteResponse;
 import web.sisos.model.Quote;
 import web.sisos.model.ServiceProvider;
 import web.sisos.model.ServiceRequest;
@@ -50,6 +53,60 @@ public class QuoteService {
         }
 
         quoteRepository.save(toEntity(request, serviceRequest, provider));
+    }
+
+    public List<QuoteResponse> findByServiceRequest(Long serviceRequestId) {
+        return quoteRepository.findByServiceRequestIdOrderByAmountAsc(serviceRequestId).stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public void accept(Long serviceRequestId, Long quoteId) {
+        Quote quote = quoteRepository.findById(quoteId)
+                .filter(q -> q.getServiceRequest().getId().equals(serviceRequestId))
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Orçamento não encontrado"));
+        ServiceRequest serviceRequest = quote.getServiceRequest();
+
+        if (serviceRequest.getStatus() != RequestStatus.OPEN) {
+            throw new BusinessRuleException("Só é possível aceitar orçamentos de uma solicitação aberta");
+        }
+        if (quote.getStatus() != QuoteStatus.PENDING) {
+            throw new BusinessRuleException("Só é possível aceitar um orçamento pendente");
+        }
+        if (isExpired(quote)) {
+            throw new BusinessRuleException("Este orçamento está fora da validade");
+        }
+
+        // Accepting one quote closes the competition: every other quote of the request is rejected.
+        for (Quote other : quoteRepository.findByServiceRequestIdOrderByAmountAsc(serviceRequestId)) {
+            other.setStatus(other.equals(quote) ? QuoteStatus.ACCEPTED : QuoteStatus.REJECTED);
+        }
+        serviceRequest.setStatus(RequestStatus.HIRED);
+    }
+
+    private boolean isExpired(Quote quote) {
+        return quote.getExpirationDate().isBefore(LocalDate.now());
+    }
+
+    private boolean isAcceptable(Quote quote) {
+        return quote.getServiceRequest().getStatus() == RequestStatus.OPEN
+                && quote.getStatus() == QuoteStatus.PENDING
+                && !isExpired(quote);
+    }
+
+    private QuoteResponse toResponse(Quote quote) {
+        return new QuoteResponse(
+                quote.getId(),
+                quote.getAmount(),
+                quote.getDeadlineDays(),
+                quote.getSendDate(),
+                quote.getExpirationDate(),
+                quote.getNotes(),
+                quote.getStatus(),
+                quote.getServiceProvider().getId(),
+                quote.getServiceProvider().getName(),
+                isAcceptable(quote));
     }
 
     private Quote toEntity(QuoteCreateRequest request, ServiceRequest serviceRequest, ServiceProvider provider) {

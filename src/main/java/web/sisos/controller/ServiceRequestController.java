@@ -9,6 +9,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -23,6 +24,7 @@ import web.sisos.core.web.pagination.PageWrapper;
 import web.sisos.dto.request.ServiceRequestCreateRequest;
 import web.sisos.dto.request.ServiceRequestResponse;
 import web.sisos.service.CategoryService;
+import web.sisos.service.QuoteService;
 import web.sisos.service.ServiceRequestService;
 
 @Controller
@@ -31,10 +33,13 @@ public class ServiceRequestController {
 
     private final ServiceRequestService serviceRequestService;
     private final CategoryService categoryService;
+    private final QuoteService quoteService;
 
-    public ServiceRequestController(ServiceRequestService serviceRequestService, CategoryService categoryService) {
+    public ServiceRequestController(ServiceRequestService serviceRequestService, CategoryService categoryService,
+            QuoteService quoteService) {
         this.serviceRequestService = serviceRequestService;
         this.categoryService = categoryService;
+        this.quoteService = quoteService;
     }
 
     @GetMapping
@@ -44,6 +49,13 @@ public class ServiceRequestController {
         Page<ServiceRequestResponse> page = serviceRequestService.findAll(pageable);
         model.addAttribute("page", new PageWrapper<>(page, httpRequest));
         return htmxRequest.isHtmxRequest() ? "request/list :: content" : "request/list";
+    }
+
+    @GetMapping("/{id}")
+    public String detail(@PathVariable Long id, Model model, HtmxRequest htmxRequest) {
+        model.addAttribute("serviceRequest", serviceRequestService.findById(id));
+        model.addAttribute("quotes", quoteService.findByServiceRequest(id));
+        return htmxRequest.isHtmxRequest() ? "request/detail :: content" : "request/detail";
     }
 
     @GetMapping("/new")

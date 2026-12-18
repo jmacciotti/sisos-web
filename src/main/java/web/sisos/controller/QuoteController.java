@@ -62,4 +62,18 @@ public class QuoteController {
         return "quote/create :: form";
     }
 
+    @HxRequest
+    @PostMapping("/{id}/accept")
+    public String accept(@PathVariable Long requestId, @PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            quoteService.accept(requestId, id);
+            redirectAttributes.addFlashAttribute("notificacaoSA2",
+                    new NotificacaoSweetAlert2("Orçamento aceito com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
+        } catch (BusinessRuleException e) {
+            redirectAttributes.addFlashAttribute("notificacaoSA2",
+                    new NotificacaoSweetAlert2(e.getMessage(), TipoNotificacaoSweetAlert2.ERROR));
+        }
+        return "redirect:htmx:location:/requests/" + requestId;
+    }
+
 }
