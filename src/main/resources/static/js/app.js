@@ -113,7 +113,8 @@ class AppVacinacao {
             const verb = (request.method || "").toLowerCase();
 
             if (headers) {
-                headers["accept"] = "text/html-partial";
+                // Error pages are only rendered for clients that accept text/html.
+                headers["accept"] = "text/html-partial, text/html;q=0.9";
                 if (verb !== "get") {
                     if (this.csrfData.header && this.csrfData.token) {
                         headers[this.csrfData.header] = this.csrfData.token;
