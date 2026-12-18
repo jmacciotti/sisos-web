@@ -3,17 +3,50 @@ package web.sisos.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+import org.hibernate.annotations.DynamicUpdate;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 import web.sisos.common.enums.QuoteStatus;
 
+@Entity
+@Table(name = "quote")
+@DynamicUpdate
 public class Quote {
+
+    @Id
+    @SequenceGenerator(name = "quote_id_seq_gen", sequenceName = "quote_id_seq", allocationSize = 1)
+    @GeneratedValue(generator = "quote_id_seq_gen", strategy = GenerationType.SEQUENCE)
+    @Column(name = "id")
     private Long id;
+    @Column(name = "amount", precision = 12, scale = 2)
     private BigDecimal amount;
+    @Column(name = "deadline_days")
     private Integer deadlineDays;
+    @Column(name = "send_date")
     private LocalDate sendDate;
+    @Column(name = "expiration_date")
     private LocalDate expirationDate;
+    @Column(name = "notes")
     private String notes;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private QuoteStatus status = QuoteStatus.PENDING;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "service_request_id")
     private ServiceRequest serviceRequest;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "service_provider_id")
     private ServiceProvider serviceProvider;
 
     public Long getId() {

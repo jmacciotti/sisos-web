@@ -108,7 +108,7 @@
 		</dependency>
 
 		<!-- Adiciona a dependência do Flyway -->
-		<!-- <dependency>
+		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-flyway</artifactId>
 		</dependency>
@@ -116,7 +116,7 @@
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-database-postgresql</artifactId>
 			<scope>runtime</scope>
-		</dependency> -->
+		</dependency>
 
 		<!-- Adiciona a dependência do JasperReports -->
 		<!-- <dependency>

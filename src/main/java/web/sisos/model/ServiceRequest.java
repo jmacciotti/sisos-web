@@ -3,17 +3,50 @@ package web.sisos.model;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+import org.hibernate.annotations.DynamicUpdate;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
 import web.sisos.common.enums.RequestStatus;
 
+@Entity
+@Table(name = "service_request")
+@DynamicUpdate
 public class ServiceRequest {
+
+    @Id
+    @SequenceGenerator(name = "service_request_id_seq_gen", sequenceName = "service_request_id_seq", allocationSize = 1)
+    @GeneratedValue(generator = "service_request_id_seq_gen", strategy = GenerationType.SEQUENCE)
+    @Column(name = "id")
     private Long id;
+    @Column(name = "title")
     private String title;
+    @Column(name = "description")
     private String description;
+    @Column(name = "request_date")
     private LocalDate requestDate;
+    @Column(name = "desired_date")
     private LocalDate desiredDate;
+    @Column(name = "preferred_time")
     private LocalTime preferredTime;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status")
     private RequestStatus status = RequestStatus.OPEN;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id")
     private Customer customer;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
     private Category category;
     
     public Long getId() {
