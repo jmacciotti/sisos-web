@@ -1,7 +1,10 @@
 package web.sisos.controller;
 
-import java.util.List;
-
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -13,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxRequest;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import web.sisos.core.web.pagination.PageWrapper;
 import web.sisos.dto.category.CategoryCreateRequest;
 import web.sisos.dto.category.CategoryResponse;
 import web.sisos.dto.category.CategorySearchRequest;
@@ -30,9 +35,11 @@ public class CategoryController {
     }
 
     @GetMapping
-    public String search(CategorySearchRequest request, Model model, HtmxRequest htmxRequest) {
-        List<CategoryResponse> categories = categoryService.search(request);
-        model.addAttribute("categories", categories);
+    public String search(CategorySearchRequest request, Model model,
+            @PageableDefault(size = 7) @SortDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable,
+            HttpServletRequest httpRequest, HtmxRequest htmxRequest) {
+        Page<CategoryResponse> page = categoryService.search(request, pageable);
+        model.addAttribute("page", new PageWrapper<>(page, httpRequest));
         return htmxRequest.isHtmxRequest() ? "category/list :: content" : "category/list";
     }
 

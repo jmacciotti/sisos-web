@@ -45,17 +45,17 @@
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead>
                                 <tr>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Código</th>
-                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Nome</th>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'id', 'Código', '')}"></th:block>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'name', 'Nome', '')}"></th:block>
                                     <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Descrição</th>
                                     <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase">Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr th:if="${#lists.isEmpty(categories)}">
+                                <tr th:if="${page.vazia}">
                                     <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500">Nenhuma categoria encontrada</td>
                                 </tr>
-                                <tr th:each="category : ${categories}" class="odd:bg-white even:bg-gray-100 hover:bg-gray-200">
+                                <tr th:each="category : ${page.conteudo}" class="odd:bg-white even:bg-gray-100 hover:bg-gray-200">
                                     <td th:text="${category.id}" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800">1</td>
                                     <td th:text="${category.name}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Nome</td>
                                     <td th:text="${category.description}" class="px-6 py-4 text-sm text-gray-800">Descrição</td>
@@ -71,6 +71,8 @@
                     </div>
                 </div>
             </div>
+
+            <div th:replace="~{components/paginacao :: paginacao(${page})}"></div>
         </div>
 
     </main>
