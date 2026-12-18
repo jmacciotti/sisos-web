@@ -1,11 +1,15 @@
 <jasperReport name="service_requests" language="java" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="30" bottomMargin="30">
 	<import>java.time.format.DateTimeFormatter</import>
-	<style name="Base" default="true" fontName="SansSerif" fontSize="9.0" vTextAlign="Middle"/>
+	<import>net.sf.jasperreports.engine.data.JRBeanCollectionDataSource</import>
+	<style name="Base" fontName="SansSerif" fontSize="9.0" vTextAlign="Middle"/>
 	<style name="Title" style="Base" fontSize="16.0" pdfFontName="Helvetica-Bold" bold="true" forecolor="#1E40AF"/>
 	<style name="ColumnHeader" style="Base" mode="Opaque" backcolor="#DBEAFE" forecolor="#1E40AF" pdfFontName="Helvetica-Bold" bold="true"/>
+	<style name="RequestTitle" style="Base" pdfFontName="Helvetica-Bold" bold="true"/>
 	<style name="Footer" style="Base" fontSize="8.0" forecolor="#6B7280"/>
 	<parameter name="START_DATE" class="java.time.LocalDate"/>
 	<parameter name="END_DATE" class="java.time.LocalDate"/>
+	<parameter name="QUOTES_REPORT" class="net.sf.jasperreports.engine.JasperReport"/>
+	<parameter name="QUOTES_BY_REQUEST" class="java.util.Map"/>
 	<field name="id" class="java.lang.Long"/>
 	<field name="title" class="java.lang.String"/>
 	<field name="customerName" class="java.lang.String">
@@ -18,11 +22,14 @@
 	<field name="statusLabel" class="java.lang.String">
 		<description><![CDATA[status.label]]></description>
 	</field>
+	<group name="Request" minHeightToStartNewPage="80">
+		<expression><![CDATA[$F{id}]]></expression>
+	</group>
 	<title height="55">
 		<element kind="staticText" x="0" y="0" width="555" height="24" style="Title">
 			<text><![CDATA[Solicitações de serviço]]></text>
 		</element>
-		<element kind="textField" x="0" y="26" width="555" height="16">
+		<element kind="textField" x="0" y="26" width="555" height="16" style="Base">
 			<expression><![CDATA["Período: " + $P{START_DATE}.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + " a " + $P{END_DATE}.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))]]></expression>
 		</element>
 	</title>
@@ -49,23 +56,29 @@
 	<detail>
 		<band height="20" splitType="Prevent">
 			<element kind="line" x="0" y="0" width="555" height="1" forecolor="#D1D5DB"/>
-			<element kind="textField" x="0" y="2" width="35" height="16" hTextAlign="Center">
+			<element kind="textField" x="0" y="2" width="35" height="16" style="Base" hTextAlign="Center">
 				<expression><![CDATA[$F{id}]]></expression>
 			</element>
-			<element kind="textField" x="35" y="2" width="175" height="16" textAdjust="StretchHeight">
+			<element kind="textField" x="35" y="2" width="175" height="16" style="RequestTitle" textAdjust="StretchHeight">
 				<expression><![CDATA[$F{title}]]></expression>
 			</element>
-			<element kind="textField" x="215" y="2" width="125" height="16" textAdjust="StretchHeight">
+			<element kind="textField" x="215" y="2" width="125" height="16" style="Base" textAdjust="StretchHeight">
 				<expression><![CDATA[$F{customerName}]]></expression>
 			</element>
-			<element kind="textField" x="345" y="2" width="82" height="16" textAdjust="StretchHeight">
+			<element kind="textField" x="345" y="2" width="82" height="16" style="Base" textAdjust="StretchHeight">
 				<expression><![CDATA[$F{categoryName}]]></expression>
 			</element>
-			<element kind="textField" x="430" y="2" width="65" height="16" hTextAlign="Center">
+			<element kind="textField" x="430" y="2" width="65" height="16" style="Base" hTextAlign="Center">
 				<expression><![CDATA[$F{requestDate}.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))]]></expression>
 			</element>
-			<element kind="textField" x="495" y="2" width="60" height="16">
+			<element kind="textField" x="495" y="2" width="60" height="16" style="Base">
 				<expression><![CDATA[$F{statusLabel}]]></expression>
+			</element>
+		</band>
+		<band height="24">
+			<element kind="subreport" x="35" y="0" width="520" height="16">
+				<dataSourceExpression><![CDATA[new JRBeanCollectionDataSource((java.util.Collection<?>) $P{QUOTES_BY_REQUEST}.getOrDefault($F{id}, java.util.List.of()))]]></dataSourceExpression>
+				<expression><![CDATA[$P{QUOTES_REPORT}]]></expression>
 			</element>
 		</band>
 	</detail>
@@ -81,7 +94,7 @@
 		</element>
 	</pageFooter>
 	<summary height="24">
-		<element kind="textField" x="0" y="6" width="555" height="16">
+		<element kind="textField" x="0" y="6" width="555" height="16" style="Base">
 			<expression><![CDATA[$V{REPORT_COUNT} == 0 ? "Nenhuma solicitação no período." : "Total de solicitações: " + $V{REPORT_COUNT}]]></expression>
 		</element>
 	</summary>
