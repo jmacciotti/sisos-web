@@ -18,12 +18,14 @@ import io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxRequest;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import web.sisos.common.enums.RequestStatus;
 import web.sisos.common.exception.BusinessRuleException;
 import web.sisos.core.web.notification.NotificacaoSweetAlert2;
 import web.sisos.core.web.notification.TipoNotificacaoSweetAlert2;
 import web.sisos.core.web.pagination.PageWrapper;
 import web.sisos.dto.request.ServiceRequestCreateRequest;
 import web.sisos.dto.request.ServiceRequestResponse;
+import web.sisos.dto.request.ServiceRequestSearchRequest;
 import web.sisos.service.CategoryService;
 import web.sisos.service.QuoteService;
 import web.sisos.service.ServiceRequestService;
@@ -44,11 +46,14 @@ public class ServiceRequestController {
     }
 
     @GetMapping
-    public String list(Model model,
+    public String search(ServiceRequestSearchRequest request, BindingResult result, Model model,
             @PageableDefault(size = 7) @SortDefault(sort = "requestDate", direction = Sort.Direction.DESC) Pageable pageable,
             HttpServletRequest httpRequest, HtmxRequest htmxRequest) {
-        Page<ServiceRequestResponse> page = serviceRequestService.findAll(pageable);
+        // An invalid date leaves the filter unusable: list everything and show the field errors.
+        Page<ServiceRequestResponse> page = serviceRequestService.search(result.hasErrors() ? null : request, pageable);
         model.addAttribute("page", new PageWrapper<>(page, httpRequest));
+        model.addAttribute("categories", categoryService.findAllActive());
+        model.addAttribute("statuses", RequestStatus.values());
         return htmxRequest.isHtmxRequest() ? "request/list :: content" : "request/list";
     }
 

@@ -11,7 +11,86 @@
 <body>
     <main layout:fragment="conteudo" th:fragment="content" id="main" class="flex flex-col align-middle w-full m-10">
 
-        <h3 class="text-xl md:text-3xl ms-5">Solicitações</h3>
+        <h3 class="text-xl md:text-3xl ms-5">Pesquisa de Solicitações</h3>
+
+        <form th:hx-get="@{/requests}" hx-push-url="true" th:object="${serviceRequestSearchRequest}" class="md:w-5/6 mt-6 ms-5">
+            <div class="flex justify-between gap-6">
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputNumero(
+                        textoLabel='Código',
+                        nomeAtributo='id',
+                        valorAtributo=${serviceRequestSearchRequest?.id},
+                        isDecimal=false,
+                        showGroups=false)}">
+                    </div>
+                </div>
+                <div class="w-3/4">
+                    <div th:replace="~{components/forms :: inputTexto(
+                        textoLabel='Título',
+                        nomeAtributo='title',
+                        valorAtributo=${serviceRequestSearchRequest?.title})}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between gap-6">
+                <div class="w-1/2">
+                    <div th:replace="~{components/forms :: inputBuscavel(
+                        textoLabel='Cliente',
+                        nomeAtributo='customerId',
+                        valorAtributo=${serviceRequestSearchRequest?.customerId},
+                        nomeAtributoTexto='customerName',
+                        valorAtributoTexto=${serviceRequestSearchRequest?.customerName},
+                        urlBusca='/customers/search',
+                        nomeAtributoBusca='term',
+                        placeholderBusca='Digite ao menos 3 letras do nome')}">
+                    </div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: selectNormal(
+                        textoLabel='Categoria',
+                        nomeAtributo='categoryId',
+                        valorAtributo=${serviceRequestSearchRequest?.categoryId},
+                        listaOpcoes=${categories},
+                        propValue='id',
+                        propLabel='name',
+                        textoPlaceholder='Todas')}">
+                    </div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: selectNormal(
+                        textoLabel='Situação',
+                        nomeAtributo='status',
+                        valorAtributo=${serviceRequestSearchRequest?.status},
+                        listaOpcoes=${statuses},
+                        propLabel='label',
+                        textoPlaceholder='Todas')}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between gap-6">
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Solicitada de', nomeAtributo='requestDateStart', isValidado=true)}"></div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Solicitada até', nomeAtributo='requestDateEnd', isValidado=true)}"></div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Desejada de', nomeAtributo='desiredDateStart', isValidado=true)}"></div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Desejada até', nomeAtributo='desiredDateEnd', isValidado=true)}"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6 mt-5">
+                <button type="submit"
+                    class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200 focus:outline-none focus:bg-blue-200 disabled:opacity-50 disabled:pointer-events-none">Pesquisar</button>
+                <a th:hx-get="@{/requests}" hx-push-url="true"
+                    class="cursor-pointer text-sm text-gray-600 hover:text-gray-500 decoration-2 hover:underline">Limpar filtros</a>
+            </div>
+        </form>
 
         <div class="flex flex-col md:w-5/6 ms-5 mt-10">
             <div class="overflow-x-auto">
