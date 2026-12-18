@@ -14,7 +14,7 @@ O problema que ele resolve: quando os pedidos chegam por telefone ou mensagem, o
 - **Etapa 4** (CRUD de `Category`): concluída.
 - **Etapa 5** (lógica de negócio: solicitações e orçamentos): concluída.
 - **Etapa 6** (segurança, cadastro de usuários e HTTPS): concluída.
-- **Etapa 7** (relatório PDF com sub-relatório): a fazer.
+- **Etapa 7** (relatório PDF com sub-relatório): concluída.
 
 ## Modelo de domínio
 
@@ -110,11 +110,17 @@ As situações de cada classe:
 
 Todos fazem login, e cada usuário tem exatamente um destes papéis:
 
-- `ADMIN`: administra o sistema. Cadastra as categorias e os usuários, criando o cliente ou o prestador junto com o login, e consulta todas as solicitações.
+- `ADMIN`: administra o sistema. Cadastra as categorias e os usuários, criando o cliente ou o prestador junto com o login, consulta todas as solicitações e gera o relatório em PDF.
 - `CUSTOMER`: o cliente abre solicitações e vê só as próprias. Aceita um dos orçamentos recebidos e depois conclui ou cancela a solicitação.
 - `PROVIDER`: o prestador vê as solicitações abertas da categoria que atende e as que já orçou. Envia orçamentos e vê só os próprios, sem o valor dos concorrentes.
 
 Quem tenta abrir a solicitação de outro dono recebe "não encontrada", como se ela não existisse. Os logins ficam na tabela `app_user`, com a senha cifrada em Argon2.
+
+## Relatório em PDF
+
+O `ADMIN` gera o relatório no menu **Relatórios → Solicitações**, informando a data inicial e a final. O PDF lista as solicitações abertas no período e, embaixo de cada uma, um sub-relatório com os orçamentos recebidos, a quantidade deles e o valor aceito. Nos dados de demonstração, as solicitações vão de 05/10/2026 a 16/12/2026.
+
+Os layouts ficam em `src/main/resources/reports`: `service_requests.jrxml` (mestre) e `service_request_quotes.jrxml` (sub-relatório). Eles são compilados quando a aplicação sobe.
 
 ## Tecnologias
 
