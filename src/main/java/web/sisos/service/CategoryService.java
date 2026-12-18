@@ -1,0 +1,59 @@
+package web.sisos.service;
+
+import java.util.List;
+
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.ExampleMatcher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import web.sisos.common.enums.Status;
+import web.sisos.dto.category.CategoryResponse;
+import web.sisos.dto.category.CategorySearchRequest;
+import web.sisos.model.Category;
+import web.sisos.repository.CategoryRepository;
+
+@Service
+@Transactional(readOnly = true)
+public class CategoryService {
+
+    private final CategoryRepository categoryRepository;
+
+    public CategoryService(CategoryRepository categoryRepository) {
+        this.categoryRepository = categoryRepository;
+    }
+
+    public List<CategoryResponse> search(CategorySearchRequest request) {
+        if (request.isEmpty()) {
+            return categoryRepository.findAllByStatus(Status.ATIVO)
+                    .stream()
+                    .map(this::toResponse)
+                    .toList();
+        }
+
+        Category categoryFilter = toEntity(request);
+        categoryFilter.setStatus(Status.ATIVO);
+        ExampleMatcher matcher = ExampleMatcher.matching()
+                .withIgnoreNullValues()
+                .withIgnoreCase()
+                .withStringMatcher(ExampleMatcher.StringMatcher.CONTAINING);
+
+        return categoryRepository.findAll(Example.of(categoryFilter, matcher))
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    private Category toEntity(CategorySearchRequest request) {
+        Category category = new Category();
+        category.setId(request.id());
+        category.setName(request.name());
+        category.setDescription(request.description());
+        return category;
+    }
+
+    private CategoryResponse toResponse(Category category) {
+        return new CategoryResponse(category.getId(), category.getName(), category.getDescription());
+    }
+
+}
