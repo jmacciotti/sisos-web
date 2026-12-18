@@ -19,12 +19,16 @@ import web.sisos.dto.request.ServiceRequestSearchRequest;
 import web.sisos.model.Category;
 import web.sisos.model.Customer;
 import web.sisos.model.Quote;
+import web.sisos.model.ServiceProvider;
 import web.sisos.model.ServiceRequest;
+import web.sisos.model.User;
 import web.sisos.repository.CategoryRepository;
 import web.sisos.repository.CustomerRepository;
 import web.sisos.repository.QuoteRepository;
+import web.sisos.repository.ServiceProviderRepository;
 import web.sisos.repository.ServiceRequestRepository;
 import web.sisos.repository.ServiceRequestSpecifications;
+import web.sisos.repository.UserRepository;
 
 @Service
 @Transactional(readOnly = true)
@@ -34,32 +38,42 @@ public class ServiceRequestService {
     private final CustomerRepository customerRepository;
     private final CategoryRepository categoryRepository;
     private final QuoteRepository quoteRepository;
+    private final UserRepository userRepository;
+    private final ServiceProviderRepository serviceProviderRepository;
 
     public ServiceRequestService(ServiceRequestRepository serviceRequestRepository,
             CustomerRepository customerRepository, CategoryRepository categoryRepository,
-            QuoteRepository quoteRepository) {
+            QuoteRepository quoteRepository, UserRepository userRepository,
+            ServiceProviderRepository serviceProviderRepository) {
         this.serviceRequestRepository = serviceRequestRepository;
         this.customerRepository = customerRepository;
         this.categoryRepository = categoryRepository;
         this.quoteRepository = quoteRepository;
+        this.userRepository = userRepository;
+        this.serviceProviderRepository = serviceProviderRepository;
     }
 
-    public Page<ServiceRequestResponse> search(ServiceRequestSearchRequest request, Pageable pageable) {
-        Specification<ServiceRequest> spec = request == null
-                ? Specification.unrestricted()
-                : ServiceRequestSpecifications.matching(request);
+    public Page<ServiceRequestResponse> search(ServiceRequestSearchRequest request, Pageable pageable,
+            String username) {
+        Specification<ServiceRequest> spec = visibleTo(findUser(username));
+        if (request != null) {
+            spec = spec.and(ServiceRequestSpecifications.matching(request));
+        }
         return serviceRequestRepository.findAll(spec, pageable)
                 .map(this::toResponse);
     }
 
-    public ServiceRequestResponse findById(Long id) {
-        return serviceRequestRepository.findById(id)
-                .map(this::toResponse)
-                .orElseThrow(() -> new EntidadeNaoEncontradaException("Solicitação não encontrada"));
+    // Someone else's request is reported as not found, so its existence is not revealed.
+    public ServiceRequestResponse findVisible(Long id, String username) {
+        ServiceRequest serviceRequest = findEntity(id);
+        if (!isVisibleTo(serviceRequest, findUser(username))) {
+            throw new EntidadeNaoEncontradaException("Solicitação não encontrada");
+        }
+        return toResponse(serviceRequest);
     }
 
-    public ServiceRequestResponse findOpen(Long id) {
-        ServiceRequestResponse response = findById(id);
+    public ServiceRequestResponse findOpenVisible(Long id, String username) {
+        ServiceRequestResponse response = findVisible(id, username);
         if (response.status() != RequestStatus.OPEN) {
             throw new BusinessRuleException("Só é possível orçar uma solicitação aberta");
         }
@@ -67,13 +81,13 @@ public class ServiceRequestService {
     }
 
     @Transactional
-    public void save(ServiceRequestCreateRequest request) {
-        serviceRequestRepository.save(toEntity(request));
+    public void save(ServiceRequestCreateRequest request, String username) {
+        serviceRequestRepository.save(toEntity(request, username));
     }
 
     @Transactional
-    public void complete(Long id) {
-        ServiceRequest serviceRequest = findEntity(id);
+    public void complete(Long id, String username) {
+        ServiceRequest serviceRequest = findOwned(id, username);
         if (serviceRequest.getStatus() != RequestStatus.HIRED) {
             throw new BusinessRuleException("Só é possível concluir uma solicitação contratada");
         }
@@ -81,8 +95,8 @@ public class ServiceRequestService {
     }
 
     @Transactional
-    public void cancel(Long id) {
-        ServiceRequest serviceRequest = findEntity(id);
+    public void cancel(Long id, String username) {
+        ServiceRequest serviceRequest = findOwned(id, username);
         if (serviceRequest.getStatus() != RequestStatus.OPEN && serviceRequest.getStatus() != RequestStatus.HIRED) {
             throw new BusinessRuleException("Só é possível cancelar uma solicitação aberta ou contratada");
         }
@@ -98,8 +112,54 @@ public class ServiceRequestService {
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Solicitação não encontrada"));
     }
 
-    private ServiceRequest toEntity(ServiceRequestCreateRequest request) {
-        Customer customer = customerRepository.findByIdAndStatus(request.customerId(), Status.ATIVO)
+    private ServiceRequest findOwned(Long id, String username) {
+        ServiceRequest serviceRequest = findEntity(id);
+        if (!isOwnedBy(serviceRequest, username)) {
+            throw new EntidadeNaoEncontradaException("Solicitação não encontrada");
+        }
+        return serviceRequest;
+    }
+
+    private User findUser(String username) {
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Usuário não encontrado"));
+    }
+
+    private Specification<ServiceRequest> visibleTo(User user) {
+        return switch (user.getRole()) {
+            case ADMIN -> Specification.unrestricted();
+            case CUSTOMER -> ServiceRequestSpecifications.ownedByCustomer(user.getUsername());
+            case PROVIDER -> ServiceRequestSpecifications.visibleToProvider(
+                    findProvider(user.getUsername()).getCategory().getId(), user.getUsername());
+        };
+    }
+
+    private boolean isVisibleTo(ServiceRequest serviceRequest, User user) {
+        return switch (user.getRole()) {
+            case ADMIN -> true;
+            case CUSTOMER -> isOwnedBy(serviceRequest, user.getUsername());
+            case PROVIDER -> isOpenInCategoryOf(serviceRequest, findProvider(user.getUsername()))
+                    || quoteRepository.existsByServiceRequestIdAndServiceProviderUserUsername(
+                            serviceRequest.getId(), user.getUsername());
+        };
+    }
+
+    private boolean isOpenInCategoryOf(ServiceRequest serviceRequest, ServiceProvider provider) {
+        return serviceRequest.getStatus() == RequestStatus.OPEN
+                && serviceRequest.getCategory().getId().equals(provider.getCategory().getId());
+    }
+
+    private ServiceProvider findProvider(String username) {
+        return serviceProviderRepository.findByUserUsernameAndStatus(username, Status.ATIVO)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Prestador não encontrado"));
+    }
+
+    private boolean isOwnedBy(ServiceRequest serviceRequest, String username) {
+        return serviceRequest.getCustomer().getUser().getUsername().equals(username);
+    }
+
+    private ServiceRequest toEntity(ServiceRequestCreateRequest request, String username) {
+        Customer customer = customerRepository.findByUserUsernameAndStatus(username, Status.ATIVO)
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Cliente não encontrado"));
         Category category = categoryRepository.findByIdAndStatus(request.categoryId(), Status.ATIVO)
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Categoria não encontrada"));

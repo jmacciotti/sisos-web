@@ -1,16 +1,19 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 
 <div class="space-y-4" th:fragment="menu" hx-get="/layout/menu-atualizado"
   hx-trigger="atualizarAuth from:body" hx-target="this">
 
-  <div x-data="{ open: false }">
+  <div x-data="{ open: false }" sec:authorize="isAuthenticated()">
     <button
       th:replace="~{components/menu-item-button :: menu-item-button('Solicitações', ~{::#request-icon})}"></button>
 
     <div x-show="open" class="space-y-4 ps-10">
-      <div th:replace="~{components/menu-item-option :: menu-item-option('Registrar', @{/requests/new}, ~{::#cadastrar-icon})}"></div>
+      <th:block sec:authorize="hasRole('CUSTOMER')">
+        <div th:replace="~{components/menu-item-option :: menu-item-option('Registrar', @{/requests/new}, ~{::#cadastrar-icon})}"></div>
+      </th:block>
       <div th:replace="~{components/menu-item-option :: menu-item-option('Pesquisar', @{/requests}, ~{::#pesquisar-icon})}"></div>
     </div>
   </div>
@@ -73,7 +76,7 @@
             d="M12.643 15C13.979 15 15 13.845 15 12.5V5H1v7.5C1 13.845 2.021 15 3.357 15zM5.5 7h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1 0-1M.8 1a.8.8 0 0 0-.8.8V3a.8.8 0 0 0 .8.8h14.4A.8.8 0 0 0 16 3V1.8a.8.8 0 0 0-.8-.8z" />
         </svg>
         <!-- Texto -->
-        <a th:hx-get="@{/usuarios/novo}" hx-target="#main" hx-swap="outerHTML" hx-push-url="true"
+        <a th:hx-get="@{/users/new}" hx-target="#main" hx-swap="outerHTML" hx-push-url="true"
           class="cursor-pointer px-2 text-gray-400 hover:text-white">Cadastrar</a>
       </div>
     </div>

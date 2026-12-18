@@ -30,12 +30,12 @@ public class UniqueCategoryNameServiceImpl implements UniqueCategoryNameService 
         String name = (String) value;
 
         if (rootObject instanceof CategoryCreateRequest) {
-            return !categoryRepository.existsByName(name);
+            return !categoryRepository.existsByNameIgnoreCase(name);
         }
 
         if (rootObject instanceof CategoryUpdateRequest) {
             Long requestId = extractIdFromUrl();
-            return categoryRepository.findByName(name)
+            return categoryRepository.findByNameIgnoreCase(name)
                     .map(existing -> existing.getId().equals(requestId))
                     .orElse(true);
         }

@@ -20,6 +20,7 @@ import io.github.wimdeblauwe.htmx.spring.boot.mvc.HtmxRequest;
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import web.sisos.common.exception.BusinessRuleException;
 import web.sisos.core.web.notification.NotificacaoSweetAlert2;
 import web.sisos.core.web.notification.TipoNotificacaoSweetAlert2;
 import web.sisos.core.web.pagination.PageWrapper;
@@ -91,9 +92,14 @@ public class CategoryController {
     @HxRequest
     @DeleteMapping("/{id}")
     public String remove(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
-        categoryService.remove(id);
-        redirectAttributes.addFlashAttribute("notificacaoSA2",
-                new NotificacaoSweetAlert2("Categoria removida com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
+        try {
+            categoryService.remove(id);
+            redirectAttributes.addFlashAttribute("notificacaoSA2",
+                    new NotificacaoSweetAlert2("Categoria removida com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
+        } catch (BusinessRuleException e) {
+            redirectAttributes.addFlashAttribute("notificacaoSA2",
+                    new NotificacaoSweetAlert2(e.getMessage(), TipoNotificacaoSweetAlert2.ERROR));
+        }
         return "redirect:htmx:location:/categories";
     }
 

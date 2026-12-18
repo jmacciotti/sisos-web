@@ -25,10 +25,5 @@ public record ServiceRequestCreateRequest(
         @DateTimeFormat(pattern = "HH:mm")
         LocalTime preferredTime,
 
-        @NotNull(message = "O cliente é obrigatório")
-        Long customerId,
-
-        String customerName,
-
         @NotNull(message = "A categoria é obrigatória")
         Long categoryId) { }

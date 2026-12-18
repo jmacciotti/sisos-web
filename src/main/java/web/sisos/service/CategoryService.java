@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import web.sisos.common.enums.Status;
+import web.sisos.common.exception.BusinessRuleException;
 import web.sisos.common.exception.EntidadeNaoEncontradaException;
 import web.sisos.dto.category.CategoryCreateRequest;
 import web.sisos.dto.category.CategoryResponse;
@@ -17,15 +18,19 @@ import web.sisos.dto.category.CategorySearchRequest;
 import web.sisos.dto.category.CategoryUpdateRequest;
 import web.sisos.model.Category;
 import web.sisos.repository.CategoryRepository;
+import web.sisos.repository.ServiceProviderRepository;
 
 @Service
 @Transactional(readOnly = true)
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
+    private final ServiceProviderRepository serviceProviderRepository;
 
-    public CategoryService(CategoryRepository categoryRepository) {
+    public CategoryService(CategoryRepository categoryRepository,
+            ServiceProviderRepository serviceProviderRepository) {
         this.categoryRepository = categoryRepository;
+        this.serviceProviderRepository = serviceProviderRepository;
     }
 
     public Page<CategoryResponse> search(CategorySearchRequest request, Pageable pageable) {
@@ -78,6 +83,9 @@ public class CategoryService {
     public void remove(Long id) {
         Category category = categoryRepository.findByIdAndStatus(id, Status.ATIVO)
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Categoria não encontrada"));
+        if (serviceProviderRepository.existsByCategoryIdAndStatus(id, Status.ATIVO)) {
+            throw new BusinessRuleException("Não é possível remover uma categoria com prestadores ativos");
+        }
         category.setStatus(Status.INATIVO);
         categoryRepository.save(category);
     }

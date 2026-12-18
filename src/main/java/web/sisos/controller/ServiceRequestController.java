@@ -1,5 +1,7 @@
 package web.sisos.controller;
 
+import java.security.Principal;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -48,9 +50,10 @@ public class ServiceRequestController {
     @GetMapping
     public String search(@Valid ServiceRequestSearchRequest request, BindingResult result, Model model,
             @PageableDefault(size = 7) @SortDefault(sort = "requestDate", direction = Sort.Direction.DESC) Pageable pageable,
-            HttpServletRequest httpRequest, HtmxRequest htmxRequest) {
+            HttpServletRequest httpRequest, HtmxRequest htmxRequest, Principal principal) {
         // An invalid filter is not applied: list everything and show the field errors.
-        Page<ServiceRequestResponse> page = serviceRequestService.search(result.hasErrors() ? null : request, pageable);
+        Page<ServiceRequestResponse> page = serviceRequestService.search(result.hasErrors() ? null : request, pageable,
+                principal.getName());
         model.addAttribute("page", new PageWrapper<>(page, httpRequest));
         model.addAttribute("categories", categoryService.findAllActive());
         model.addAttribute("statuses", RequestStatus.values());
@@ -58,9 +61,9 @@ public class ServiceRequestController {
     }
 
     @GetMapping("/{id}")
-    public String detail(@PathVariable Long id, Model model, HtmxRequest htmxRequest) {
-        model.addAttribute("serviceRequest", serviceRequestService.findById(id));
-        model.addAttribute("quotes", quoteService.findByServiceRequest(id));
+    public String detail(@PathVariable Long id, Model model, HtmxRequest htmxRequest, Principal principal) {
+        model.addAttribute("serviceRequest", serviceRequestService.findVisible(id, principal.getName()));
+        model.addAttribute("quotes", quoteService.findVisibleByServiceRequest(id, principal.getName()));
         return htmxRequest.isHtmxRequest() ? "request/detail :: content" : "request/detail";
     }
 
@@ -73,12 +76,12 @@ public class ServiceRequestController {
     @HxRequest
     @PostMapping
     public String create(@Valid ServiceRequestCreateRequest request, BindingResult result, Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes, Principal principal) {
         if (result.hasErrors()) {
             model.addAttribute("categories", categoryService.findAllActive());
             return "request/create :: form";
         }
-        serviceRequestService.save(request);
+        serviceRequestService.save(request, principal.getName());
         redirectAttributes.addFlashAttribute("notificacaoSA2",
                 new NotificacaoSweetAlert2("Solicitação registrada com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
         return "redirect:htmx:location:/requests";
@@ -86,9 +89,9 @@ public class ServiceRequestController {
 
     @HxRequest
     @PostMapping("/{id}/complete")
-    public String complete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String complete(@PathVariable Long id, RedirectAttributes redirectAttributes, Principal principal) {
         try {
-            serviceRequestService.complete(id);
+            serviceRequestService.complete(id, principal.getName());
             redirectAttributes.addFlashAttribute("notificacaoSA2",
                     new NotificacaoSweetAlert2("Solicitação concluída com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
         } catch (BusinessRuleException e) {
@@ -100,9 +103,9 @@ public class ServiceRequestController {
 
     @HxRequest
     @PostMapping("/{id}/cancel")
-    public String cancel(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String cancel(@PathVariable Long id, RedirectAttributes redirectAttributes, Principal principal) {
         try {
-            serviceRequestService.cancel(id);
+            serviceRequestService.cancel(id, principal.getName());
             redirectAttributes.addFlashAttribute("notificacaoSA2",
                     new NotificacaoSweetAlert2("Solicitação cancelada com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
         } catch (BusinessRuleException e) {
