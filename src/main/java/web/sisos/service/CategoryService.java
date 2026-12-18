@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import web.sisos.common.enums.Status;
+import web.sisos.dto.category.CategoryCreateRequest;
 import web.sisos.dto.category.CategoryResponse;
 import web.sisos.dto.category.CategorySearchRequest;
 import web.sisos.model.Category;
@@ -44,9 +45,23 @@ public class CategoryService {
                 .toList();
     }
 
+    @Transactional
+    public void save(CategoryCreateRequest request) {
+        Category category = toEntity(request);
+        category.setStatus(Status.ATIVO);
+        categoryRepository.save(category);
+    }
+
     private Category toEntity(CategorySearchRequest request) {
         Category category = new Category();
         category.setId(request.id());
+        category.setName(request.name());
+        category.setDescription(request.description());
+        return category;
+    }
+
+    private Category toEntity(CategoryCreateRequest request) {
+        Category category = new Category();
         category.setName(request.name());
         category.setDescription(request.description());
         return category;
