@@ -69,6 +69,14 @@ public class CategoryService {
         categoryRepository.save(category);
     }
 
+    @Transactional
+    public void remove(Long id) {
+        Category category = categoryRepository.findByIdAndStatus(id, Status.ATIVO)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Categoria não encontrada"));
+        category.setStatus(Status.INATIVO);
+        categoryRepository.save(category);
+    }
+
     private Category toEntity(CategorySearchRequest request) {
         Category category = new Category();
         category.setId(request.id());
