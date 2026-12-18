@@ -46,10 +46,10 @@ public class ServiceRequestController {
     }
 
     @GetMapping
-    public String search(ServiceRequestSearchRequest request, BindingResult result, Model model,
+    public String search(@Valid ServiceRequestSearchRequest request, BindingResult result, Model model,
             @PageableDefault(size = 7) @SortDefault(sort = "requestDate", direction = Sort.Direction.DESC) Pageable pageable,
             HttpServletRequest httpRequest, HtmxRequest htmxRequest) {
-        // An invalid date leaves the filter unusable: list everything and show the field errors.
+        // An invalid filter is not applied: list everything and show the field errors.
         Page<ServiceRequestResponse> page = serviceRequestService.search(result.hasErrors() ? null : request, pageable);
         model.addAttribute("page", new PageWrapper<>(page, httpRequest));
         model.addAttribute("categories", categoryService.findAllActive());
