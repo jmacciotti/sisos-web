@@ -37,7 +37,7 @@ public class SecurityConfig {
                 // são recarregados via HTMX tanto no login quanto no logout (quando o usuário
                 // já não está mais autenticado).
                 .requestMatchers("/favicon.ico", "/css/**", "/js/**", "/images/**", "/layout/**", "/components/**", "/",
-                        "/index.html", "/error")
+                        "/index.html", "/error", "/login-error")
                 .permitAll()
                 // Um usuário autenticado e com o papel ADMIN pode fazer requisições para
                 // essas URLs
@@ -52,12 +52,22 @@ public class SecurityConfig {
                 // .anyRequest().permitAll()) // Qualquer um pode acessar
                 .anyRequest().authenticated()) // Tem que logar para acessar
                 .formLogin(form -> form
+                        // Uma página de login customizada
+                        .loginPage("/login")
                         // Em aplicações tradicionais (sem HTMX), bastaria usar
                         // .defaultSuccessUrl("/index.html").
                         // Porém, com HTMX, usamos o successHandler() customizado abaixo para atualizar
                         // apenas o fragmento #main e avisar o cabeçalho e o menu que o login ocorreu.
                         .defaultSuccessUrl("/index.html")
                         .successHandler(successHandler())
+                        // IMPORTANTE (HTMX): Usamos failureForwardUrl (encaminhamento interno via POST)
+                        // em vez de failureUrl (redirecionamento 302 via GET) para que o
+                        // LoginController
+                        // devolva o fragmento do formulário de login mantendo o nome digitado e
+                        // adicione
+                        // a notificação do SweetAlert2 no model (que o NotificacaoHeaderInterceptor
+                        // transforma no cabeçalho HX-Trigger para exibir o alerta na tela).
+                        .failureForwardUrl("/login-error")
                         .permitAll())
                 .logout(logout -> logout.logoutUrl("/logout")
                         // Em uma aplicação tradicional (sem HTMX), o Spring Security faria apenas um
