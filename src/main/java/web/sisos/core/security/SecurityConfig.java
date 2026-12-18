@@ -48,7 +48,7 @@ public class SecurityConfig {
                 .requestMatchers("/requests/new").hasRole("CUSTOMER")
                 .requestMatchers(HttpMethod.POST, "/requests", "/requests/*/complete", "/requests/*/cancel")
                 .hasRole("CUSTOMER")
-                .requestMatchers("/customers/search", "/providers/search").hasRole("ADMIN")
+                .requestMatchers("/customers/search").hasRole("ADMIN")
                 // .anyRequest().permitAll()) // Qualquer um pode acessar
                 .anyRequest().authenticated()) // Tem que logar para acessar
                 .formLogin(form -> form
