@@ -9,7 +9,9 @@ import org.springframework.format.annotation.NumberFormat;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import web.sisos.core.validation.ProviderServesCategory;
 
+@ProviderServesCategory(attribute = "serviceProviderId")
 public record QuoteCreateRequest(
         @NotNull(message = "O valor é obrigatório")
         @Positive(message = "O valor deve ser maior que zero")
