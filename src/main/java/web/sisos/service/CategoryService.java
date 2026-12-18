@@ -8,9 +8,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import web.sisos.common.enums.Status;
+import web.sisos.common.exception.EntidadeNaoEncontradaException;
 import web.sisos.dto.category.CategoryCreateRequest;
 import web.sisos.dto.category.CategoryResponse;
 import web.sisos.dto.category.CategorySearchRequest;
+import web.sisos.dto.category.CategoryUpdateRequest;
 import web.sisos.model.Category;
 import web.sisos.repository.CategoryRepository;
 
@@ -52,6 +54,21 @@ public class CategoryService {
         categoryRepository.save(category);
     }
 
+    public CategoryUpdateRequest findForEdit(Long id) {
+        Category category = categoryRepository.findByIdAndStatus(id, Status.ATIVO)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Categoria não encontrada"));
+        return toUpdateRequest(category);
+    }
+
+    @Transactional
+    public void update(Long id, CategoryUpdateRequest request) {
+        Category category = categoryRepository.findByIdAndStatus(id, Status.ATIVO)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Categoria não encontrada"));
+        category.setName(request.name());
+        category.setDescription(request.description());
+        categoryRepository.save(category);
+    }
+
     private Category toEntity(CategorySearchRequest request) {
         Category category = new Category();
         category.setId(request.id());
@@ -65,6 +82,10 @@ public class CategoryService {
         category.setName(request.name());
         category.setDescription(request.description());
         return category;
+    }
+
+    private CategoryUpdateRequest toUpdateRequest(Category category) {
+        return new CategoryUpdateRequest(category.getName(), category.getDescription());
     }
 
     private CategoryResponse toResponse(Category category) {
