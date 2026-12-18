@@ -1,0 +1,5 @@
+<th:block th:fragment="options" xmlns:th="http://www.thymeleaf.org">
+    <li th:each="option : ${options}" th:data-value="${option.id}" th:data-text="${option.text}"
+        th:text="${option.text}" class="px-4 py-2 cursor-pointer text-gray-700 hover:bg-gray-100">Opção</li>
+    <div th:if="${#lists.isEmpty(options)}" class="px-4 py-2 text-sm text-gray-500">Nenhum resultado encontrado</div>
+</th:block>
