@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layoutpadrao}">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <title>Relatório de Solicitações</title>
+</head>
+
+<body>
+    <main layout:fragment="conteudo" th:fragment="content" id="main" class="flex flex-col align-middle w-full">
+
+        <h3 class="text-xl md:text-3xl mt-10 ms-16">Relatório de Solicitações</h3>
+
+        <!--/* A plain form, because htmx would put the PDF inside the page instead of opening it. */-->
+        <form th:action="@{/reports/requests}" method="get" th:object="${serviceRequestReportRequest}" class="w-1/2 mt-10 ms-16">
+            <div class="flex justify-between gap-6">
+                <div class="w-1/2">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Solicitadas de', nomeAtributo='startDate', isValidado=true)}"></div>
+                </div>
+                <div class="w-1/2">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Solicitadas até', nomeAtributo='endDate', isValidado=true)}"></div>
+                </div>
+            </div>
+
+            <button type="submit"
+                class="mt-5 py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200 focus:outline-none focus:bg-blue-200 disabled:opacity-50 disabled:pointer-events-none">Gerar PDF</button>
+        </form>
+
+    </main>
+</body>
+
+</html>

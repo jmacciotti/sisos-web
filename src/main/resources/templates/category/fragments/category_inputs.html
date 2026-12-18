@@ -1,0 +1,15 @@
+<th:block th:fragment="fields">
+
+    <div th:replace="~{components/forms :: inputTexto(
+        textoLabel='Nome',
+        nomeAtributo='name',
+        isValidado=true)}">
+    </div>
+
+    <div th:replace="~{components/forms :: inputTexto(
+        textoLabel='Descrição',
+        nomeAtributo='description',
+        isValidado=true)}">
+    </div>
+
+</th:block>
