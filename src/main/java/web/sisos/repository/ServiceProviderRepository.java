@@ -24,4 +24,6 @@ public interface ServiceProviderRepository extends JpaRepository<ServiceProvider
 
     boolean existsByCategoryIdAndStatus(Long categoryId, Status status);
 
+    boolean existsByDocumentAndStatus(String document, Status status);
+
 }

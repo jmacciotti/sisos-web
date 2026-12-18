@@ -8,9 +8,12 @@ import web.sisos.core.validation.NotNullIfAnotherFieldHasValue;
 import web.sisos.core.validation.StrongPassword;
 import web.sisos.core.validation.UniqueValueAttribute;
 import web.sisos.core.validation.WellFormedEmail;
+import web.sisos.service.UniqueDocumentService;
 import web.sisos.service.UniqueUsernameService;
 
 @UniqueValueAttribute(attribute = "username", service = UniqueUsernameService.class, message = "Já existe um usuário com este nome de usuário")
+@UniqueValueAttribute(attribute = "cpf", service = UniqueDocumentService.class, message = "Já existe um cliente com este CPF")
+@UniqueValueAttribute(attribute = "document", service = UniqueDocumentService.class, message = "Já existe um prestador com este CPF ou CNPJ")
 @NotNullIfAnotherFieldHasValue(fieldName = "role", fieldValue = "CUSTOMER", dependFieldName = "name", message = "O nome é obrigatório")
 @NotNullIfAnotherFieldHasValue(fieldName = "role", fieldValue = "CUSTOMER", dependFieldName = "email", message = "O e-mail é obrigatório")
 @NotNullIfAnotherFieldHasValue(fieldName = "role", fieldValue = "CUSTOMER", dependFieldName = "phone", message = "O telefone é obrigatório")
