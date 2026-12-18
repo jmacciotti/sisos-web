@@ -63,7 +63,7 @@ public class ServiceRequestController {
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model, HtmxRequest htmxRequest, Principal principal) {
         model.addAttribute("serviceRequest", serviceRequestService.findVisible(id, principal.getName()));
-        model.addAttribute("quotes", quoteService.findByServiceRequest(id));
+        model.addAttribute("quotes", quoteService.findVisibleByServiceRequest(id, principal.getName()));
         return htmxRequest.isHtmxRequest() ? "request/detail :: content" : "request/detail";
     }
 

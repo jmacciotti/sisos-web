@@ -19,11 +19,13 @@ import web.sisos.dto.request.ServiceRequestSearchRequest;
 import web.sisos.model.Category;
 import web.sisos.model.Customer;
 import web.sisos.model.Quote;
+import web.sisos.model.ServiceProvider;
 import web.sisos.model.ServiceRequest;
 import web.sisos.model.User;
 import web.sisos.repository.CategoryRepository;
 import web.sisos.repository.CustomerRepository;
 import web.sisos.repository.QuoteRepository;
+import web.sisos.repository.ServiceProviderRepository;
 import web.sisos.repository.ServiceRequestRepository;
 import web.sisos.repository.ServiceRequestSpecifications;
 import web.sisos.repository.UserRepository;
@@ -37,15 +39,18 @@ public class ServiceRequestService {
     private final CategoryRepository categoryRepository;
     private final QuoteRepository quoteRepository;
     private final UserRepository userRepository;
+    private final ServiceProviderRepository serviceProviderRepository;
 
     public ServiceRequestService(ServiceRequestRepository serviceRequestRepository,
             CustomerRepository customerRepository, CategoryRepository categoryRepository,
-            QuoteRepository quoteRepository, UserRepository userRepository) {
+            QuoteRepository quoteRepository, UserRepository userRepository,
+            ServiceProviderRepository serviceProviderRepository) {
         this.serviceRequestRepository = serviceRequestRepository;
         this.customerRepository = customerRepository;
         this.categoryRepository = categoryRepository;
         this.quoteRepository = quoteRepository;
         this.userRepository = userRepository;
+        this.serviceProviderRepository = serviceProviderRepository;
     }
 
     public Page<ServiceRequestResponse> search(ServiceRequestSearchRequest request, Pageable pageable,
@@ -67,14 +72,8 @@ public class ServiceRequestService {
         return toResponse(serviceRequest);
     }
 
-    public ServiceRequestResponse findById(Long id) {
-        return serviceRequestRepository.findById(id)
-                .map(this::toResponse)
-                .orElseThrow(() -> new EntidadeNaoEncontradaException("Solicitação não encontrada"));
-    }
-
-    public ServiceRequestResponse findOpen(Long id) {
-        ServiceRequestResponse response = findById(id);
+    public ServiceRequestResponse findOpenVisible(Long id, String username) {
+        ServiceRequestResponse response = findVisible(id, username);
         if (response.status() != RequestStatus.OPEN) {
             throw new BusinessRuleException("Só é possível orçar uma solicitação aberta");
         }
@@ -128,16 +127,31 @@ public class ServiceRequestService {
 
     private Specification<ServiceRequest> visibleTo(User user) {
         return switch (user.getRole()) {
-            case ADMIN, PROVIDER -> Specification.unrestricted();
+            case ADMIN -> Specification.unrestricted();
             case CUSTOMER -> ServiceRequestSpecifications.ownedByCustomer(user.getUsername());
+            case PROVIDER -> ServiceRequestSpecifications.visibleToProvider(
+                    findProvider(user.getUsername()).getCategory().getId(), user.getUsername());
         };
     }
 
     private boolean isVisibleTo(ServiceRequest serviceRequest, User user) {
         return switch (user.getRole()) {
-            case ADMIN, PROVIDER -> true;
+            case ADMIN -> true;
             case CUSTOMER -> isOwnedBy(serviceRequest, user.getUsername());
+            case PROVIDER -> isOpenInCategoryOf(serviceRequest, findProvider(user.getUsername()))
+                    || quoteRepository.existsByServiceRequestIdAndServiceProviderUserUsername(
+                            serviceRequest.getId(), user.getUsername());
         };
+    }
+
+    private boolean isOpenInCategoryOf(ServiceRequest serviceRequest, ServiceProvider provider) {
+        return serviceRequest.getStatus() == RequestStatus.OPEN
+                && serviceRequest.getCategory().getId().equals(provider.getCategory().getId());
+    }
+
+    private ServiceProvider findProvider(String username) {
+        return serviceProviderRepository.findByUserUsernameAndStatus(username, Status.ATIVO)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Prestador não encontrado"));
     }
 
     private boolean isOwnedBy(ServiceRequest serviceRequest, String username) {

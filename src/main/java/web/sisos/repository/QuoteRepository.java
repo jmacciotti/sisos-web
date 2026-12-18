@@ -12,6 +12,8 @@ public interface QuoteRepository extends JpaRepository<Quote, Long> {
 
     boolean existsByServiceRequestIdAndServiceProviderId(Long serviceRequestId, Long serviceProviderId);
 
+    boolean existsByServiceRequestIdAndServiceProviderUserUsername(Long serviceRequestId, String username);
+
     @EntityGraph(attributePaths = { "serviceProvider" })
     List<Quote> findByServiceRequestIdOrderByAmountAsc(Long serviceRequestId);
 

@@ -20,7 +20,9 @@ public interface ServiceProviderRepository extends JpaRepository<ServiceProvider
 
     Optional<ServiceProvider> findByIdAndStatus(Long id, Status status);
 
-    boolean existsByIdAndCategoryId(Long id, Long categoryId);
+    boolean existsByUserUsernameAndCategoryId(String username, Long categoryId);
+
+    Optional<ServiceProvider> findByUserUsernameAndStatus(String username, Status status);
 
     boolean existsByCategoryIdAndStatus(Long categoryId, Status status);
 

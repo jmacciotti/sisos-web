@@ -11,7 +11,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import web.sisos.core.validation.ProviderServesCategory;
 
-@ProviderServesCategory(attribute = "serviceProviderId")
+@ProviderServesCategory
 public record QuoteCreateRequest(
         @NotNull(message = "O valor é obrigatório")
         @Positive(message = "O valor deve ser maior que zero")
@@ -28,10 +28,5 @@ public record QuoteCreateRequest(
         @DateTimeFormat(pattern = "dd/MM/yyyy")
         LocalDate expirationDate,
 
-        String notes,
-
-        @NotNull(message = "O prestador é obrigatório")
-        Long serviceProviderId,
-
-        String serviceProviderName) {
+        String notes) {
 }

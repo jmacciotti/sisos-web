@@ -2,6 +2,8 @@ package web.sisos.core.validation.validator;
 
 import java.util.Map;
 
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.servlet.HandlerMapping;
@@ -9,7 +11,6 @@ import org.springframework.web.servlet.HandlerMapping;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import web.sisos.core.validation.ProviderServesCategory;
-import web.sisos.core.validation.util.ReflectUtil;
 import web.sisos.repository.ServiceProviderRepository;
 import web.sisos.repository.ServiceRequestRepository;
 
@@ -17,7 +18,6 @@ public class ProviderServesCategoryValidator implements ConstraintValidator<Prov
 
     private final ServiceProviderRepository serviceProviderRepository;
     private final ServiceRequestRepository serviceRequestRepository;
-    private String attribute;
     private String requestPathVariable;
     private String message;
 
@@ -29,7 +29,6 @@ public class ProviderServesCategoryValidator implements ConstraintValidator<Prov
 
     @Override
     public void initialize(final ProviderServesCategory annotation) {
-        this.attribute = annotation.attribute();
         this.requestPathVariable = annotation.requestPathVariable();
         this.message = annotation.message();
     }
@@ -40,21 +39,20 @@ public class ProviderServesCategoryValidator implements ConstraintValidator<Prov
             return true;
         }
 
-        Object providerId = ReflectUtil.extrairValor(rootObject, this.attribute);
-        if (!(providerId instanceof Long id)) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null) {
             return true;
         }
 
         // A missing service request is reported by the service as not found.
         boolean valid = serviceRequestRepository.findById(extractRequestId())
-                .map(serviceRequest -> serviceProviderRepository.existsByIdAndCategoryId(id,
-                        serviceRequest.getCategory().getId()))
+                .map(serviceRequest -> serviceProviderRepository.existsByUserUsernameAndCategoryId(
+                        authentication.getName(), serviceRequest.getCategory().getId()))
                 .orElse(true);
 
         if (!valid) {
             ctx.disableDefaultConstraintViolation();
             ctx.buildConstraintViolationWithTemplate(message)
-                    .addPropertyNode(attribute)
                     .addConstraintViolation();
         }
 

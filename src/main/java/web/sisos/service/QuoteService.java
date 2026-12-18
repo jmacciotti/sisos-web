@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import web.sisos.common.enums.QuoteStatus;
 import web.sisos.common.enums.RequestStatus;
+import web.sisos.common.enums.Role;
 import web.sisos.common.enums.Status;
 import web.sisos.common.exception.BusinessRuleException;
 import web.sisos.common.exception.EntidadeNaoEncontradaException;
@@ -19,6 +20,7 @@ import web.sisos.model.ServiceRequest;
 import web.sisos.repository.QuoteRepository;
 import web.sisos.repository.ServiceProviderRepository;
 import web.sisos.repository.ServiceRequestRepository;
+import web.sisos.repository.UserRepository;
 
 @Service
 @Transactional(readOnly = true)
@@ -27,36 +29,43 @@ public class QuoteService {
     private final QuoteRepository quoteRepository;
     private final ServiceRequestRepository serviceRequestRepository;
     private final ServiceProviderRepository serviceProviderRepository;
+    private final UserRepository userRepository;
 
     public QuoteService(QuoteRepository quoteRepository, ServiceRequestRepository serviceRequestRepository,
-            ServiceProviderRepository serviceProviderRepository) {
+            ServiceProviderRepository serviceProviderRepository, UserRepository userRepository) {
         this.quoteRepository = quoteRepository;
         this.serviceRequestRepository = serviceRequestRepository;
         this.serviceProviderRepository = serviceProviderRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
-    public void save(Long serviceRequestId, QuoteCreateRequest request) {
+    public void save(Long serviceRequestId, QuoteCreateRequest request, String username) {
         ServiceRequest serviceRequest = serviceRequestRepository.findById(serviceRequestId)
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Solicitação não encontrada"));
-        ServiceProvider provider = serviceProviderRepository.findByIdAndStatus(request.serviceProviderId(), Status.ATIVO)
+        ServiceProvider provider = serviceProviderRepository.findByUserUsernameAndStatus(username, Status.ATIVO)
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Prestador não encontrado"));
 
         if (serviceRequest.getStatus() != RequestStatus.OPEN) {
             throw new BusinessRuleException("Só é possível orçar uma solicitação aberta");
         }
         if (!provider.getCategory().getId().equals(serviceRequest.getCategory().getId())) {
-            throw new BusinessRuleException("O prestador não atende a categoria desta solicitação");
+            throw new BusinessRuleException("Você não atende a categoria desta solicitação");
         }
         if (quoteRepository.existsByServiceRequestIdAndServiceProviderId(serviceRequestId, provider.getId())) {
-            throw new BusinessRuleException("Este prestador já enviou um orçamento para esta solicitação");
+            throw new BusinessRuleException("Você já enviou um orçamento para esta solicitação");
         }
 
         quoteRepository.save(toEntity(request, serviceRequest, provider));
     }
 
-    public List<QuoteResponse> findByServiceRequest(Long serviceRequestId) {
+    // A provider sees only its own quote; the customer and the admin see all of them.
+    public List<QuoteResponse> findVisibleByServiceRequest(Long serviceRequestId, String username) {
+        boolean isProvider = userRepository.findByUsername(username)
+                .map(user -> user.getRole() == Role.PROVIDER)
+                .orElse(false);
         return quoteRepository.findByServiceRequestIdOrderByAmountAsc(serviceRequestId).stream()
+                .filter(quote -> !isProvider || quote.getServiceProvider().getUser().getUsername().equals(username))
                 .map(this::toResponse)
                 .toList();
     }

@@ -35,9 +35,9 @@ public class QuoteController {
 
     @GetMapping("/new")
     public String openCreateForm(@PathVariable Long requestId, QuoteCreateRequest request, Model model,
-            HtmxRequest htmxRequest, RedirectAttributes redirectAttributes) {
+            HtmxRequest htmxRequest, RedirectAttributes redirectAttributes, Principal principal) {
         try {
-            model.addAttribute("serviceRequest", serviceRequestService.findOpen(requestId));
+            model.addAttribute("serviceRequest", serviceRequestService.findOpenVisible(requestId, principal.getName()));
         } catch (BusinessRuleException e) {
             redirectAttributes.addFlashAttribute("notificacaoSA2",
                     new NotificacaoSweetAlert2(e.getMessage(), TipoNotificacaoSweetAlert2.ERROR));
@@ -49,10 +49,10 @@ public class QuoteController {
     @HxRequest
     @PostMapping
     public String create(@PathVariable Long requestId, @Valid QuoteCreateRequest request, BindingResult result,
-            Model model, RedirectAttributes redirectAttributes) {
+            Model model, RedirectAttributes redirectAttributes, Principal principal) {
         if (!result.hasErrors()) {
             try {
-                quoteService.save(requestId, request);
+                quoteService.save(requestId, request, principal.getName());
                 redirectAttributes.addFlashAttribute("notificacaoSA2",
                         new NotificacaoSweetAlert2("Orçamento registrado com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
                 return "redirect:htmx:location:/requests";
@@ -60,7 +60,7 @@ public class QuoteController {
                 result.reject("businessRule", e.getMessage());
             }
         }
-        model.addAttribute("serviceRequest", serviceRequestService.findById(requestId));
+        model.addAttribute("serviceRequest", serviceRequestService.findVisible(requestId, principal.getName()));
         return "quote/create :: form";
     }
 

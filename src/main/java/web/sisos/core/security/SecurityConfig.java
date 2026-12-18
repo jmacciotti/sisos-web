@@ -44,11 +44,11 @@ public class SecurityConfig {
                 .requestMatchers("/categories/**", "/users/**").hasRole("ADMIN")
                 // Accepting a quote is the customer's choice, so it comes before the provider's quote routes.
                 .requestMatchers(HttpMethod.POST, "/requests/*/quotes/*/accept").hasRole("CUSTOMER")
-                .requestMatchers("/requests/*/quotes/**", "/providers/search").hasRole("PROVIDER")
+                .requestMatchers("/requests/*/quotes/**").hasRole("PROVIDER")
                 .requestMatchers("/requests/new").hasRole("CUSTOMER")
                 .requestMatchers(HttpMethod.POST, "/requests", "/requests/*/complete", "/requests/*/cancel")
                 .hasRole("CUSTOMER")
-                .requestMatchers("/customers/search").hasRole("ADMIN")
+                .requestMatchers("/customers/search", "/providers/search").hasRole("ADMIN")
                 // .anyRequest().permitAll()) // Qualquer um pode acessar
                 .anyRequest().authenticated()) // Tem que logar para acessar
                 .formLogin(form -> form
