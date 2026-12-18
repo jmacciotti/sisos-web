@@ -9,11 +9,11 @@ O problema que ele resolve: quando os pedidos chegam por telefone ou mensagem, o
 ## Situação atual
 
 - **Etapa 1** (tema e diagrama de classes): aprovada pelo professor.
-- **Etapa 2** (classes do modelo): em andamento.
-- **Etapa 3** (mapeamento objeto-relacional com JPA e migrações Flyway): a fazer.
-- **Etapa 4** (CRUD de `Category`): a fazer.
-- **Etapa 5** (lógica de negócio: solicitações e orçamentos): a fazer.
-- **Etapa 6** (segurança, cadastro de usuários e HTTPS): a fazer.
+- **Etapa 2** (classes do modelo): concluída.
+- **Etapa 3** (mapeamento objeto-relacional com JPA e migrações Flyway): concluída.
+- **Etapa 4** (CRUD de `Category`): concluída.
+- **Etapa 5** (lógica de negócio: solicitações e orçamentos): concluída.
+- **Etapa 6** (segurança, cadastro de usuários e HTTPS): concluída.
 - **Etapa 7** (relatório PDF com sub-relatório): a fazer.
 
 ## Modelo de domínio
@@ -74,7 +74,7 @@ classDiagram
         Long id
         String username
         String password
-        Boolean active
+        boolean enabled
         Role role
     }
 
@@ -110,11 +110,11 @@ As situações de cada classe:
 
 Todos fazem login, e cada usuário tem exatamente um destes papéis:
 
-- `ADMIN`: administra o sistema e cadastra os usuários, inclusive os logins de clientes e prestadores.
-- `CUSTOMER`: o cliente abre solicitações e aceita um dos orçamentos recebidos.
-- `PROVIDER`: o prestador envia orçamentos para as solicitações da categoria que atende.
+- `ADMIN`: administra o sistema. Cadastra as categorias e os usuários, criando o cliente ou o prestador junto com o login, e consulta todas as solicitações.
+- `CUSTOMER`: o cliente abre solicitações e vê só as próprias. Aceita um dos orçamentos recebidos e depois conclui ou cancela a solicitação.
+- `PROVIDER`: o prestador vê as solicitações abertas da categoria que atende e as que já orçou. Envia orçamentos e vê só os próprios, sem o valor dos concorrentes.
 
-A classe `User` entra na etapa 6, junto com a segurança; o atributo `user` de `Customer` e `ServiceProvider` é acrescentado nessa etapa.
+Quem tenta abrir a solicitação de outro dono recebe "não encontrada", como se ela não existisse. Os logins ficam na tabela `app_user`, com a senha cifrada em Argon2.
 
 ## Tecnologias
 
@@ -140,4 +140,16 @@ docker exec -it postgresql psql -U postgres -c "CREATE DATABASE sisos OWNER apps
 mvn spring-boot:run
 ```
 
-Acesse http://localhost:8080. O perfil ativo é `dev`, que conecta em `localhost:5432/sisos`.
+Na primeira execução, as migrações Flyway criam as tabelas e os dados de demonstração.
+
+Acesse https://localhost:8443. O perfil ativo é `dev`, que conecta em `localhost:5432/sisos` e usa um certificado autoassinado (`keystore.p12`), só para desenvolvimento: o navegador mostra um aviso, que pode ser aceito. Quem acessar http://localhost:8080 é redirecionado para o HTTPS.
+
+### 3. Logins de demonstração
+
+Todos usam a senha `12345`.
+
+| Papel | Usuários |
+| --- | --- |
+| `ADMIN` | `admin` |
+| `CUSTOMER` | `ana.ribeiro`, `bruno.lima`, `carla.souza`, `diego.rocha` |
+| `PROVIDER` | `eletrosilva` e `marcos.pereira` (Elétrica), `hidrofacil` e `jose.alves` (Hidráulica), `renata.gomes` (Pintura), `paulo.dias` (Alvenaria), `luiz.costa` (Marcenaria), `climafrio` (Ar-condicionado) |
