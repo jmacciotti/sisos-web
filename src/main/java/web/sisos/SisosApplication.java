@@ -14,8 +14,8 @@ public class SisosApplication {
 
 	@PostConstruct
     public void init() {
-        // Força a JVM inteira a rodar em UTC (Coordinated Universal Time)
-        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+        // Business rules compare against "today", which must be the local date in Brazil.
+        TimeZone.setDefault(TimeZone.getTimeZone("America/Sao_Paulo"));
     }
 
 }

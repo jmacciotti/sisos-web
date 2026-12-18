@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org"
+    layout:decorate="~{layout/layoutpadrao}">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no" />
+    <title>Solicitações</title>
+</head>
+
+<body>
+    <main layout:fragment="conteudo" th:fragment="content" id="main" class="flex flex-col align-middle w-full m-10">
+
+        <h3 class="text-xl md:text-3xl ms-5">Pesquisa de Solicitações</h3>
+
+        <form th:hx-get="@{/requests}" hx-push-url="true" th:object="${serviceRequestSearchRequest}" class="md:w-5/6 mt-6 ms-5">
+            <div class="flex justify-between gap-6">
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputNumero(
+                        textoLabel='Código',
+                        nomeAtributo='id',
+                        valorAtributo=${serviceRequestSearchRequest?.id},
+                        isDecimal=false,
+                        showGroups=false)}">
+                    </div>
+                </div>
+                <div class="w-3/4">
+                    <div th:replace="~{components/forms :: inputTexto(
+                        textoLabel='Título',
+                        nomeAtributo='title',
+                        valorAtributo=${serviceRequestSearchRequest?.title})}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between gap-6">
+                <div class="w-1/2">
+                    <div th:replace="~{components/forms :: inputBuscavel(
+                        textoLabel='Cliente',
+                        nomeAtributo='customerId',
+                        valorAtributo=${serviceRequestSearchRequest?.customerId},
+                        nomeAtributoTexto='customerName',
+                        valorAtributoTexto=${serviceRequestSearchRequest?.customerName},
+                        urlBusca='/customers/search',
+                        nomeAtributoBusca='term',
+                        placeholderBusca='Digite ao menos 3 letras do nome')}">
+                    </div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: selectNormal(
+                        textoLabel='Categoria',
+                        nomeAtributo='categoryId',
+                        valorAtributo=${serviceRequestSearchRequest?.categoryId},
+                        listaOpcoes=${categories},
+                        propValue='id',
+                        propLabel='name',
+                        textoPlaceholder='Todas')}">
+                    </div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: selectNormal(
+                        textoLabel='Situação',
+                        nomeAtributo='status',
+                        valorAtributo=${serviceRequestSearchRequest?.status},
+                        listaOpcoes=${statuses},
+                        propLabel='label',
+                        textoPlaceholder='Todas')}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between gap-6">
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Solicitada de', nomeAtributo='requestDateStart', isValidado=true)}"></div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Solicitada até', nomeAtributo='requestDateEnd', isValidado=true)}"></div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Desejada de', nomeAtributo='desiredDateStart', isValidado=true)}"></div>
+                </div>
+                <div class="w-1/4">
+                    <div th:replace="~{components/forms :: inputData(textoLabel='Desejada até', nomeAtributo='desiredDateEnd', isValidado=true)}"></div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-6 mt-5">
+                <button type="submit"
+                    class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-blue-100 text-blue-800 hover:bg-blue-200 focus:outline-none focus:bg-blue-200 disabled:opacity-50 disabled:pointer-events-none">Pesquisar</button>
+                <a th:hx-get="@{/requests}" hx-push-url="true"
+                    class="cursor-pointer text-sm text-gray-600 hover:text-gray-500 decoration-2 hover:underline">Limpar filtros</a>
+            </div>
+        </form>
+
+        <div class="flex flex-col md:w-5/6 ms-5 mt-10">
+            <div class="overflow-x-auto">
+                <div class="min-w-full inline-block align-middle">
+                    <div class="border rounded-xl overflow-hidden shadow">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead>
+                                <tr>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'id', 'Código', '')}"></th:block>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'title', 'Título', '')}"></th:block>
+                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Cliente</th>
+                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Categoria</th>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'requestDate', 'Solicitada em', '')}"></th:block>
+                                    <th:block th:replace="~{components/paginacao :: coluna(${page}, 'desiredDate', 'Data desejada', '')}"></th:block>
+                                    <th scope="col" class="px-6 py-3 text-start text-xs font-medium text-gray-500 uppercase">Situação</th>
+                                    <th scope="col" class="px-6 py-3 text-end text-xs font-medium text-gray-500 uppercase">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${page.vazia}">
+                                    <td colspan="8" class="px-6 py-4 text-center text-sm text-gray-500">Nenhuma solicitação encontrada</td>
+                                </tr>
+                                <tr th:each="request : ${page.conteudo}" class="odd:bg-white even:bg-gray-100 hover:bg-gray-200">
+                                    <td th:text="${request.id}" class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800">1</td>
+                                    <td th:text="${request.title}" class="px-6 py-4 text-sm text-gray-800">Título</td>
+                                    <td th:text="${request.customerName}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Cliente</td>
+                                    <td th:text="${request.categoryName}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Categoria</td>
+                                    <td th:text="${#temporals.format(request.requestDate, 'dd/MM/yyyy')}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">01/01/2026</td>
+                                    <td th:text="${#temporals.format(request.desiredDate, 'dd/MM/yyyy')} + ' ' + ${#temporals.format(request.preferredTime, 'HH:mm')}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">01/01/2026 09:00</td>
+                                    <td th:text="${request.status.label}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Aberta</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
+                                        <a th:hx-get="@{/requests/{id}(id=${request.id})}" hx-push-url="true"
+                                            class="cursor-pointer text-blue-600 hover:text-blue-500 decoration-2 hover:underline focus:outline-hidden focus:underline">Detalhes</a>
+                                        <a th:if="${request.status.name() == 'OPEN'}"
+                                            th:hx-get="@{/requests/{id}/quotes/new(id=${request.id})}" hx-push-url="true"
+                                            class="ms-4 cursor-pointer text-blue-600 hover:text-blue-500 decoration-2 hover:underline focus:outline-hidden focus:underline">Orçar</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div th:replace="~{components/paginacao :: paginacao(${page})}"></div>
+        </div>
+
+    </main>
+</body>
+
+</html>

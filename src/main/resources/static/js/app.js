@@ -113,7 +113,8 @@ class AppVacinacao {
             const verb = (request.method || "").toLowerCase();
 
             if (headers) {
-                headers["accept"] = "text/html-partial";
+                // Error pages are only rendered for clients that accept text/html.
+                headers["accept"] = "text/html-partial, text/html;q=0.9";
                 if (verb !== "get") {
                     if (this.csrfData.header && this.csrfData.token) {
                         headers[this.csrfData.header] = this.csrfData.token;
@@ -521,8 +522,8 @@ class AppVacinacao {
             text: mensagem,
             icon: "warning",
             showCancelButton: true,
-            cancelButtonText: AppVacinacao.CONFIG.texto.cancelar,
-            confirmButtonText: AppVacinacao.CONFIG.texto.remover,
+            cancelButtonText: e.target.dataset.cancelLabel || AppVacinacao.CONFIG.texto.cancelar,
+            confirmButtonText: e.target.dataset.confirmLabel || AppVacinacao.CONFIG.texto.remover,
             confirmButtonColor: "#3085d6",
         }).then((result) => {
             if (result.isConfirmed) {
