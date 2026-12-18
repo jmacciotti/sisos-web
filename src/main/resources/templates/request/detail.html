@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.thymeleaf.org"
+    xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
     layout:decorate="~{layout/layoutpadrao}">
 
 <head>
@@ -42,7 +43,7 @@
             </div>
         </div>
 
-        <div class="flex gap-4 md:w-5/6 ms-5 mt-6"
+        <div class="flex gap-4 md:w-5/6 ms-5 mt-6" sec:authorize="hasRole('CUSTOMER')"
             th:if="${serviceRequest.status.name() == 'OPEN' or serviceRequest.status.name() == 'HIRED'}">
             <button th:if="${serviceRequest.status.name() == 'HIRED'}" type="button"
                 th:hx-post="@{/requests/{id}/complete(id=${serviceRequest.id})}"
@@ -58,7 +59,7 @@
 
         <div class="flex items-center justify-between md:w-5/6 ms-5 mt-10">
             <h4 class="text-lg md:text-xl">Orçamentos recebidos</h4>
-            <a th:if="${serviceRequest.status.name() == 'OPEN'}"
+            <a th:if="${serviceRequest.status.name() == 'OPEN'}" sec:authorize="hasRole('PROVIDER')"
                 th:hx-get="@{/requests/{id}/quotes/new(id=${serviceRequest.id})}" hx-push-url="true"
                 class="cursor-pointer text-blue-600 hover:text-blue-500 decoration-2 hover:underline focus:outline-hidden focus:underline">Orçar</a>
         </div>
@@ -93,7 +94,7 @@
                                     <td th:text="${quote.notes}" class="px-6 py-4 text-sm text-gray-800">Observações</td>
                                     <td th:text="${quote.status.label}" class="px-6 py-4 whitespace-nowrap text-sm text-gray-800">Pendente</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium">
-                                        <button th:if="${quote.acceptable}" type="button"
+                                        <button th:if="${quote.acceptable}" sec:authorize="hasRole('CUSTOMER')" type="button"
                                             th:hx-post="@{/requests/{requestId}/quotes/{id}/accept(requestId=${serviceRequest.id}, id=${quote.id})}"
                                             th:hx-confirm="${'Você vai aceitar o orçamento de ' + quote.serviceProviderName + '. Os demais orçamentos desta solicitação serão recusados!'}"
                                             data-confirm-label="Aceitar"

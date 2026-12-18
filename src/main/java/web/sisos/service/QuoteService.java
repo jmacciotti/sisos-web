@@ -62,9 +62,11 @@ public class QuoteService {
     }
 
     @Transactional
-    public void accept(Long serviceRequestId, Long quoteId) {
+    public void accept(Long serviceRequestId, Long quoteId, String username) {
+        // Only the customer who owns the request may accept one of its quotes.
         Quote quote = quoteRepository.findById(quoteId)
                 .filter(q -> q.getServiceRequest().getId().equals(serviceRequestId))
+                .filter(q -> q.getServiceRequest().getCustomer().getUser().getUsername().equals(username))
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Orçamento não encontrado"));
         ServiceRequest serviceRequest = quote.getServiceRequest();
 

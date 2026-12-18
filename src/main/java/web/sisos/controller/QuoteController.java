@@ -1,5 +1,7 @@
 package web.sisos.controller;
 
+import java.security.Principal;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -64,9 +66,10 @@ public class QuoteController {
 
     @HxRequest
     @PostMapping("/{id}/accept")
-    public String accept(@PathVariable Long requestId, @PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String accept(@PathVariable Long requestId, @PathVariable Long id, RedirectAttributes redirectAttributes,
+            Principal principal) {
         try {
-            quoteService.accept(requestId, id);
+            quoteService.accept(requestId, id, principal.getName());
             redirectAttributes.addFlashAttribute("notificacaoSA2",
                     new NotificacaoSweetAlert2("Orçamento aceito com sucesso", TipoNotificacaoSweetAlert2.SUCCESS));
         } catch (BusinessRuleException e) {

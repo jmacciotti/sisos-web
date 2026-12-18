@@ -11,10 +11,16 @@ import web.sisos.model.Category_;
 import web.sisos.model.Customer_;
 import web.sisos.model.ServiceRequest;
 import web.sisos.model.ServiceRequest_;
+import web.sisos.model.User_;
 
 public final class ServiceRequestSpecifications {
 
     private ServiceRequestSpecifications() {
+    }
+
+    public static Specification<ServiceRequest> ownedByCustomer(String username) {
+        return (root, query, cb) -> cb.equal(
+                root.get(ServiceRequest_.customer).get(Customer_.user).get(User_.username), username);
     }
 
     // Empty filters are ignored; date ranges include both ends.
